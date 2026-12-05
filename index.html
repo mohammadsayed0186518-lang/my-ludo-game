@@ -9,11 +9,12 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263b5c,#0d1523 70%);color:#fff;font-family:system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh;padding:14px}
 .wrap{max-width:760px;margin:auto}.top{text-align:center;margin-bottom:12px}.top h1{margin:2px 0;color:#ffd66d;letter-spacing:1px;text-shadow:0 2px 12px #000}.top p{margin:0;color:#c7d4e8;font-size:13px}
 .game{background:#18263b;border:1px solid #415575;border-radius:18px;padding:12px;box-shadow:0 16px 40px #0008}
-.board-wrap{max-width:620px;margin:auto;position:relative;padding:48px 0}
-.dice-slot{position:absolute;z-index:2;width:92px;height:40px;border:2px solid #64748b;border-radius:10px;background:#111d30;color:#fff;display:flex;align-items:center;justify-content:space-around;gap:4px;font-size:11px;font-weight:800;box-shadow:0 3px 8px #0006}
-.dice-slot b{width:25px;height:25px;border-radius:6px;background:#fff;color:#172238;display:grid;place-items:center;font-size:17px}
-.dice-slot.active{border-color:#ffe18a;box-shadow:0 0 0 3px #ffe18a66,0 3px 8px #0006}
-.dice-red{top:3px;left:5%}.dice-green{top:3px;right:5%}.dice-blue{bottom:3px;left:5%}.dice-yellow{bottom:3px;right:5%}
+.board-wrap{max-width:620px;margin:auto;position:relative}
+.dice-rail{max-width:620px;margin:8px auto;display:flex;justify-content:space-between;gap:14px}
+.player-dice-slot{width:76px;height:54px;border:2px dashed #71819a;border-radius:12px;background:#101d30;color:#dbe5f4;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff10}
+.player-dice-slot .face{width:31px;height:31px;border-radius:8px;background:#fff;color:#172238;display:grid;place-items:center;font-size:22px}
+.player-dice-slot.active{border-style:solid;border-color:#ffe18a;box-shadow:0 0 0 2px #ffe18a33}
+.player-dice-slot.blue{border-color:#2878ed}.player-dice-slot.red{border-color:#e53935}.player-dice-slot.green{border-color:#22a45a}.player-dice-slot.yellow{border-color:#f0bd22}
 canvas{width:100%;height:auto;display:block;border-radius:12px;background:#f8f5ec;touch-action:manipulation}
 .controls{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
 button{border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:15px;background:linear-gradient(#ffe18a,#e7a92f);color:#34220a;box-shadow:0 3px 0 #9d681b;cursor:pointer}
@@ -28,20 +29,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .admin input,.admin select{min-width:0;max-width:100%;padding:9px;border-radius:8px;border:1px solid #637795;background:#f5f7fb;color:#152238}
 .admin .row{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}
 .admin small{color:#aebed5}.hidden{display:none}.msg{font-size:13px;color:#cbd8e9;margin-top:6px}
-@media(max-width:420px){body{padding:7px}.game{padding:7px}.controls button{padding:10px 13px}.board-wrap{padding:43px 0}.dice-slot{width:82px;height:36px;font-size:10px}.dice-slot b{width:23px;height:23px;font-size:15px}}
+@media(max-width:420px){body{padding:7px}.game{padding:7px}.controls button{padding:10px 13px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top"><h1>👑 ROYAL LUDO</h1><p>চারজনের লুডু • নিজেরা খেলুন</p></header>
   <main class="game">
-    <div class="board-wrap">
-      <div class="dice-slot dice-red" id="slot-red"><span>🔴 লাল</span><b></b></div>
-      <div class="dice-slot dice-green" id="slot-green"><span>🟢 সবুজ</span><b></b></div>
-      <canvas id="board" width="750" height="750" aria-label="লুডু বোর্ড"></canvas>
-      <div class="dice-slot dice-blue" id="slot-blue"><span>🔵 নীল</span><b></b></div>
-      <div class="dice-slot dice-yellow" id="slot-yellow"><span>🟡 হলুদ</span><b></b></div>
-    </div>
+    <div class="dice-rail top"><div class="player-dice-slot red" id="dice-slot-1">🔴 <span class="face"></span></div><div class="player-dice-slot green" id="dice-slot-2">🟢 <span class="face"></span></div></div>
+    <div class="board-wrap"><canvas id="board" width="750" height="750" aria-label="লুডু বোর্ড"></canvas></div>
+    <div class="dice-rail bottom"><div class="player-dice-slot blue" id="dice-slot-0">🔵 <span class="face"></span></div><div class="player-dice-slot yellow" id="dice-slot-3">🟡 <span class="face"></span></div></div>
     <div class="status" id="status">🔵 নীলের পালা — ৬ পেলে ঘুঁটি বের হবে</div>
     <div class="controls">
       <button id="roll">🎲 ডাইস ফেলুন</button>
@@ -109,30 +106,60 @@ const safe=[0,8,13,21,26,34,39,47];
 function fresh(){pieces=names.map(()=>Array.from({length:4},()=>({step:-1,emoji:""})));turn=0;dice=0;rolled=false;animating=false;updateUI();draw();}
 function cell(x,y,color){ctx.fillStyle=color;ctx.fillRect(x*S,y*S,S,S);ctx.strokeStyle="#9b9b9b";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)}
 function draw(){
- ctx.clearRect(0,0,750,750);ctx.fillStyle="#fffdf6";ctx.fillRect(0,0,750,750);
- // home bases
- const homes=[["#e53935",0,0],["#22a45a",9,0],["#2878ed",0,9],["#f0bd22",9,9]];
- homes.forEach(([c,x,y])=>{ctx.fillStyle=c;ctx.fillRect(x*S,y*S,6*S,6*S);ctx.fillStyle="#fff";ctx.fillRect((x+1)*S,(y+1)*S,4*S,4*S);ctx.strokeStyle=c;ctx.lineWidth=5;ctx.strokeRect((x+1)*S+3,(y+1)*S+3,4*S-6,4*S-6)});
- // path squares
- path.forEach(([x,y],i)=>{cell(x,y,"#fff");if(i===0)cell(x,y,colors[0]);if(i===13)cell(x,y,colors[1]);if(i===26)cell(x,y,colors[2]);if(i===39)cell(x,y,colors[3]);});
- // home lanes: top green, left red, bottom blue, right yellow
- lanes[0].forEach(([x,y])=>cell(x,y,colors[0]));lanes[1].forEach(([x,y])=>cell(x,y,colors[1]));lanes[2].forEach(([x,y])=>cell(x,y,colors[2]));lanes[3].forEach(([x,y])=>cell(x,y,colors[3]));
- // center four directional triangles
- ctx.fillStyle=colors[2];ctx.beginPath();ctx.moveTo(7*S,7*S);ctx.lineTo(8*S,7*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- ctx.fillStyle=colors[3];ctx.beginPath();ctx.moveTo(8*S,7*S);ctx.lineTo(8*S,8*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- ctx.fillStyle=colors[0];ctx.beginPath();ctx.moveTo(8*S,8*S);ctx.lineTo(7*S,8*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- ctx.fillStyle=colors[1];ctx.beginPath();ctx.moveTo(7*S,8*S);ctx.lineTo(7*S,7*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- // grid outline
- ctx.strokeStyle="#777";ctx.lineWidth=1;for(let i=0;i<=15;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,750);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(750,i*S);ctx.stroke()}
- // yard circles
- yards.forEach((set,p)=>set.forEach(([x,y],j)=>{ctx.beginPath();ctx.fillStyle=colors[p]+"22";ctx.strokeStyle=colors[p];ctx.lineWidth=3;ctx.arc(x*S,y*S,17,0,Math.PI*2);ctx.fill();ctx.stroke()}));
- // tokens with cell-centered pin markers
+ ctx.clearRect(0,0,750,750);
+ ctx.fillStyle="#e6e6e6";ctx.fillRect(0,0,750,750);
+ // Four large home bases, matching the supplied 15x15 CSS design.
+ const bases=[
+  {p:1,x:0,y:0,c:colors[1]},   // red, top-left
+  {p:2,x:9,y:0,c:colors[2]},   // green, top-right
+  {p:0,x:0,y:9,c:colors[0]},   // blue, bottom-left
+  {p:3,x:9,y:9,c:colors[3]}    // yellow, bottom-right
+ ];
+ bases.forEach(({x,y,c})=>{
+  ctx.fillStyle=c;ctx.fillRect(x*S,y*S,6*S,6*S);
+  ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,6*S,6*S);
+  ctx.fillStyle="#e6e6e6";ctx.fillRect((x+1)*S,(y+1)*S,4*S,4*S);
+  ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect((x+1)*S,(y+1)*S,4*S,4*S);
+ });
+ // The 52 shared track squares.
+ path.forEach(([x,y],i)=>{
+  let fill="#e6e6e6";
+  if(i===starts[0])fill=colors[0];
+  if(i===starts[1])fill=colors[1];
+  if(i===starts[2])fill=colors[2];
+  if(i===starts[3])fill=colors[3];
+  if(safe.includes(i))fill="#d9d9d9";
+  cell(x,y,fill,"#333");
+ });
+ // Five colored home-lane squares for each player; the sixth enters the center.
+ lanes.forEach((lane,p)=>lane.slice(0,5).forEach(([x,y])=>cell(x,y,colors[p],"#333")));
+ // Center 3x3 with four colored triangles: green top, yellow right, blue bottom, red left.
+ ctx.fillStyle="#e6e6e6";ctx.fillRect(6*S,6*S,3*S,3*S);
+ ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect(6*S,6*S,3*S,3*S);
+ const cx=7.5*S,cy=7.5*S;
+ const triangles=[
+  {c:colors[2],pts:[[6*S,6*S],[9*S,6*S],[cx,cy]]},
+  {c:colors[3],pts:[[9*S,6*S],[9*S,9*S],[cx,cy]]},
+  {c:colors[0],pts:[[9*S,9*S],[6*S,9*S],[cx,cy]]},
+  {c:colors[1],pts:[[6*S,9*S],[6*S,6*S],[cx,cy]]}
+ ];
+ triangles.forEach(t=>{ctx.beginPath();ctx.moveTo(...t.pts[0]);ctx.lineTo(...t.pts[1]);ctx.lineTo(...t.pts[2]);ctx.closePath();ctx.fillStyle=t.c;ctx.fill();ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.stroke()});
+ // Thin grid lines around the playable middle cells, not across the large home bases.
+ // Re-outline path and lane squares for crisp cell boundaries.
+ path.forEach(([x,y])=>{ctx.strokeStyle="#333";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)});
+ lanes.forEach(lane=>lane.slice(0,5).forEach(([x,y])=>{ctx.strokeStyle="#333";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)}));
+ // Four circles in each colored home, matching the supplied design.
+ yards.forEach((set,p)=>set.forEach(([x,y])=>{
+  ctx.beginPath();ctx.fillStyle=colors[p];ctx.strokeStyle="#000";ctx.lineWidth=1.5;
+  ctx.arc(x*S,y*S,22,0,Math.PI*2);ctx.fill();ctx.stroke();
+ }));
+ // Pieces stay above the board artwork.
  const occupied={};
  pieces.forEach((arr,p)=>arr.forEach((piece,j)=>{
    let x,y;
    if(piece.step<0){[x,y]=yards[p][j];}
    else if(piece.step>=57){[x,y]=[7.5+(j%2)*.22,7.5+Math.floor(j/2)*.22];}
-   else if(piece.step>=52){[x,y]=lanes[p][piece.step-52].map(v=>v+.5);}
+   else if(piece.step>=52){[x,y]=lanes[p][Math.min(5,piece.step-52)].map(v=>v+.5);}
    else {const pos=path[(starts[p]+piece.step)%52];[x,y]=[pos[0]+.5,pos[1]+.5];}
    const key=x.toFixed(2)+","+y.toFixed(2);const stack=occupied[key]||0;occupied[key]=stack+1;
    const cx=x*S+(stack%2)*8-4,cy=y*S+Math.floor(stack/2)*8-4;
@@ -150,12 +177,8 @@ function drawPin(cx,cy,color,p,j,emoji){
  ctx.restore();
 }
 function updateUI(){
- const slotIds=["slot-blue","slot-red","slot-green","slot-yellow"];
- slotIds.forEach((id,i)=>{
-   const slot=document.getElementById(id);
-   slot.classList.toggle("active",turn===i);
-   slot.querySelector("b").textContent=turn===i?(dice?["","⚀","⚁","⚂","⚃","⚄","⚅"][dice]:"🎲"):"";
- });
+ const faces=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+ names.forEach((name,i)=>{const slot=document.getElementById(`dice-slot-${i}`);slot.classList.toggle("active",turn===i);slot.querySelector(".face").textContent=turn===i?(dice?faces[dice]:"🎲"):"";});
  document.getElementById("status").textContent=animating?"ঘুঁটি চলছে...":rolled?`${emojis[turn]} ${names[turn]} — ঘুঁটি বেছে নিন`:`${emojis[turn]} ${names[turn]}-এর পালা`;
  document.getElementById("roll").disabled=rolled||animating;
  document.getElementById("turns").innerHTML=names.map((n,i)=>`<span class="turn ${turn===i?"active":""}">${emojis[i]} ${n}</span>`).join("");
@@ -182,7 +205,7 @@ async function movePiece(index){
  }else piece.emoji="";
  animating=false;draw();if(dice===6){rolled=false;updateUI()}else nextTurn();
 }
-function nextTurn(){const order=[0,1,2,3];turn=order[(order.indexOf(turn)+1)%order.length];rolled=false;dice=0;updateUI();draw()}
+function nextTurn(){turn=(turn+1)%4;rolled=false;dice=0;updateUI();draw()}
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 canvas.addEventListener("click",e=>{if(!rolled||animating)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*750/r.width,y=(e.clientY-r.top)*750/r.height;let candidates=[];pieces[turn].forEach((q,i)=>{if(q.step<57&&(q.step>=0||dice===6)){let [gx,gy]=posFor(turn,q);let cx=(gx+(q.step<0?.0:.5))*S,cy=(gy+(q.step<0?.0:.5))*S;if(Math.hypot(x-cx,y-cy)<34)candidates.push(i)}});if(candidates.length)movePiece(candidates[0]);else{const opts=movable();if(opts.length===1)movePiece(opts[0].i)}});
 document.getElementById("roll").onclick=()=>roll();
