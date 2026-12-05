@@ -46,7 +46,7 @@ function tone(freq,duration=0.15,type="sine",volume=0.06,delay=0){if(!soundOn||!
 function noise(duration=0.12,volume=0.035,delay=0){if(!soundOn||!audioReady())return;const length=Math.floor(audioCtx.sampleRate*duration),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);const src=audioCtx.createBufferSource(),gain=audioCtx.createGain();src.buffer=buffer;gain.gain.value=volume;src.connect(gain);gain.connect(audioCtx.destination);src.start(audioCtx.currentTime+delay);}
 function playDice(){noise(0.22,0.055);[340,470,390,570,450].forEach((f,i)=>tone(f,0.08,"square",0.03,i*0.065));tone(760,0.16,"triangle",0.065,0.38);}
 function playMove(){tone(560,0.075,"triangle",0.07);tone(820,0.055,"sine",0.035,0.035);}
-function playCapture(){tone(260,0.12,"square",0.055);tone(520,0.16,"triangle",0.065,0.12);tone(780,0.2,"triangle",0.065,0.25);}
+function playCapture(){tone(392,0.18,"sine",0.055);tone(330,0.22,"sine",0.055,0.18);tone(262,0.28,"sine",0.06,0.40);tone(196,0.42,"triangle",0.06,0.66);}
 function playWin(){[523,659,784,1047,784,1047,1318].forEach((f,i)=>tone(f,0.28,"triangle",0.07,i*0.17));}
 const melody=[523,659,784,659,587,698,880,698,523,659,784,880,1047,880,784,659,587,698,784,698,523,659,784,1047];
 function musicTick(){if(!musicOn||!soundOn||!audioReady())return;const note=melody[musicStep%melody.length];tone(note,0.28,"sine",0.023);if(musicStep%4===0)tone(note/2,0.32,"triangle",0.016);musicStep++;}
@@ -160,6 +160,7 @@ let r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-
 let hit=clickTargets.find(t=>t.p===turn&&Math.hypot(t.x-x,t.y-y)<25);
 if(!hit)return;
 let old=pieces[turn][hit.j],n=rolled;
+let capturedAny=false,reachedFinish=false;
 if(old===-1&&n!==6)return;
 if(old>=0&&old+n>56)return;
 moving=true;rolled=0;updateUI();
@@ -179,6 +180,7 @@ if(old===-1){
   }
 }
 if(pieces[turn][hit.j]>=56){
+  if(old<56)reachedFinish=true;
   finished[turn]++;
   document.getElementById("message").textContent=names[turn]+" একটি ঘুঁটি ঘরে নিয়েছে!";
 }else if(pieces[turn][hit.j]>=0&&pieces[turn][hit.j]<52){
@@ -186,14 +188,28 @@ if(pieces[turn][hit.j]>=56){
   if(!safe.includes(global)){
     for(let p=0;p<4;p++)if(p!==turn)for(let j=0;j<4;j++){
       let op=pieces[p][j];
-      if(op>=0&&op<52&&(starts[p]+op)%52===global){pieces[p][j]=-1;capturedEmojis[p][j]=true;playCapture();}
+      if(op>=0&&op<52&&(starts[p]+op)%52===global){
+        capturedAny=true;
+        playCapture();
+        document.getElementById("message").textContent=names[p]+"-এর ঘুঁটি কাটা হয়েছে! 😭 ঘরে ফিরছে...";
+        // Move the captured piece backwards one square at a time until it reaches its own yard.
+        for(let back=op-1;back>=0;back--){
+          pieces[p][j]=back;
+          draw();
+          await wait(150);
+        }
+        pieces[p][j]=-1;
+        capturedEmojis[p][j]=true;
+        draw();
+        await wait(180);
+      }
     }
   }
 }
-let won=finished[turn]===4,again=n===6||won;
+let won=finished[turn]===4,again=n===6||won||capturedAny||reachedFinish;
 moving=false;
 if(won){playWin();document.getElementById("message").textContent="🏆 "+names[turn]+" জিতেছে! নতুন খেলা চাপো.";}
-else if(again){document.getElementById("message").textContent="আবার ডাইস রোল করো!";}
+else if(again){document.getElementById("message").textContent=capturedAny?"ঘুঁটি কেটেছো! আবার একবার ডাইস রোল করো 🎲":(reachedFinish?"একটি ঘুঁটি ঘরে ঢুকেছে! আবার একবার চাল দাও 🎲":"আবার ডাইস রোল করো!");}
 else{const order=[3,0,1,2];turn=order[(order.indexOf(turn)+1)%order.length];document.getElementById("message").textContent="এবার "+names[turn]+"-এর পালা।";}
 updateUI();draw();
 });
