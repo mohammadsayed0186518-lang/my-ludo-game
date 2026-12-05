@@ -1,94 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ZYVEX LUDO</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 20%,#17649b,#092746 55%,#06182c);font-family:Arial,sans-serif;color:#fff;display:flex;justify-content:center}
-.app{width:min(100%,520px);min-height:100vh;padding:12px 10px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#123d67aa,#071d35cc)}
-.brand{text-align:center;font-weight:900;letter-spacing:3px;font-size:22px;text-shadow:0 3px 8px #000}
-.dock{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.player{display:flex;align-items:center;gap:7px;background:#0b2748;border:2px solid #e9c84a;border-radius:12px;padding:6px;min-width:42%;box-shadow:0 4px 12px #0008}
-.player.right{justify-content:flex-end}
-.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;border:3px solid #fff8;box-shadow:inset 0 -5px 0 #0003,0 2px 5px #0008}
-.die{width:58px;height:58px;border-radius:11px;background:linear-gradient(145deg,#fff,#d9d9d9);border:4px solid #e9c84a;display:grid;place-items:center;color:#111;font-size:31px;font-weight:bold;box-shadow:0 4px 9px #0008}
-.name{font-size:12px;font-weight:bold;white-space:nowrap}
-.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);background:#f7f7f7;border:4px solid #102c46;box-shadow:0 8px 20px #0009;position:relative;overflow:hidden}
-.cell{border:1px solid #7778;background:#fff;display:grid;place-items:center;min-width:0;min-height:0}
-.home{grid-column:span 6;grid-row:span 6;display:grid;place-items:center;padding:12%;border:0}
-.red{background:#ed171f}.green{background:#079b4a}.blue{background:#079cdb}.yellow{background:#f2d500}
-.home-inner{background:#f8f8f8;width:100%;height:100%;border-radius:5px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12%;padding:12%;box-shadow:inset 0 0 0 2px #bbb}
-.token{border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff 0 8%,var(--c) 28%,var(--d) 75%,#333 100%);border:2px solid #ffffffaa;box-shadow:0 4px 0 #0005,0 2px 6px #0008;position:relative}
-.token:after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 1px 2px #333;font-size:clamp(9px,2.7vw,16px)}
-.path{background:#fff}.lane-red{background:#ed171f}.lane-green{background:#079b4a}.lane-blue{background:#079cdb}.lane-yellow{background:#f2d500}
-.safe:after{content:"☆";color:#555;font-size:clamp(12px,3vw,20px)}
-.center{grid-column:7/span 3;grid-row:7/span 3;background:conic-gradient(from 0deg,#079b4a 0 25%,#f2d500 25% 50%,#079cdb 50% 75%,#ed171f 75%);clip-path:polygon(50% 50%,0 0,100% 0,100% 100%,0 100%);display:grid;place-items:center}
-.center span{background:#fff;border-radius:50%;padding:7px;color:#142b40;font-weight:900;font-size:10px}
-.info{text-align:center;font-size:13px;color:#dceeff}
-button{border:0;border-radius:12px;padding:12px 18px;font-weight:900;background:linear-gradient(#ffe76b,#e8a900);color:#172238;box-shadow:0 4px 0 #8a5b00;cursor:pointer}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5b00}
-.bottom-controls{display:flex;justify-content:center;align-items:center;gap:16px}
-@media(min-width:450px){.app{padding:18px}.name{font-size:14px}.die{width:66px;height:66px}}
+:root{--red:#ed171f;--green:#00a84f;--blue:#168ee0;--yellow:#ffd900;--navy:#075078}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;font-family:Arial,sans-serif}
+body{min-height:100svh;color:white;display:flex;justify-content:center;overflow-x:hidden;
+background-color:#06446a;
+background-image:radial-gradient(circle at 15% 18%,#0b6c9b 0 7px,transparent 8px),radial-gradient(circle at 76% 13%,#0b6c9b 0 8px,transparent 9px),radial-gradient(circle at 35% 78%,#0b6c9b 0 9px,transparent 10px),radial-gradient(circle at 85% 72%,#0b6c9b 0 7px,transparent 8px),repeating-linear-gradient(35deg,transparent 0 35px,#ffffff0b 36px 66px,transparent 67px 100px),linear-gradient(135deg,#063653,#126b9b 48%,#052f50)}
+.app{width:min(100%,560px);min-height:100svh;padding:18px 10px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.topbar{height:42px;display:flex;justify-content:space-between;align-items:center;padding:0 7px}
+.brand{font-weight:900;letter-spacing:3px;font-size:19px;text-shadow:0 2px 4px #001b33}
+.status{font-size:12px;background:#062e4e99;border:1px solid #ffffff55;border-radius:20px;padding:7px 12px}
+.player-strip{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.player{display:flex;align-items:center;gap:8px;background:#062f4ebd;border:2px solid #ffffff55;border-radius:12px;padding:7px 9px;min-width:0;box-shadow:0 4px 10px #001a2c66}
+.player .avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;color:#fff;font-weight:900;text-shadow:0 1px 2px #222;box-shadow:0 2px 5px #001a2c}
+.player small{display:block;font-size:10px;opacity:.85}
+.player b{font-size:13px;white-space:nowrap}
+.red .avatar{background:var(--red)}.green .avatar{background:var(--green)}.blue .avatar{background:var(--blue)}.yellow .avatar{background:#d6ad00}
+.board-wrap{width:100%;padding:4px;background:#ffffff22;border:2px solid #ffffff55;border-radius:5px;box-shadow:0 9px 25px #00182b99}
+.board{width:100%;aspect-ratio:1;position:relative;background:#fff;overflow:hidden;border:2px solid #d6d6d6}
+svg{width:100%;height:100%;display:block}
+.base{stroke:#f8e45c;stroke-width:5}
+.token{filter:drop-shadow(0 3px 2px #0007)}
+.dice-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 7px}
+.dice-panel{display:flex;align-items:center;gap:10px;background:#075078d9;border:3px solid #f5d84d;border-radius:12px;padding:7px 10px;box-shadow:0 5px 12px #001a2c77;min-width:0}
+.dice{width:67px;height:67px;border-radius:13px;background:linear-gradient(145deg,#fff,#d9d9d9);border:4px solid #f0bfc0;box-shadow:inset 0 0 8px #777;display:grid;place-items:center;color:#111;font-size:37px;font-weight:bold;cursor:pointer;user-select:none}
+.mini-token{width:43px;height:43px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;font-size:22px;box-shadow:0 3px 5px #001b2d}
+.dice-hint{text-align:center;font-size:11px;opacity:.9;margin-top:5px}
+.roll{border:0;border-radius:30px;background:#ffca05;color:#15334a;font-weight:900;font-size:14px;padding:13px 18px;box-shadow:0 4px 0 #b68d00;cursor:pointer}
+.roll:active{transform:translateY(3px);box-shadow:0 1px 0 #b68d00}
+.footer{text-align:center;font-size:10px;letter-spacing:2px;opacity:.75;padding:3px}
+@media(max-width:380px){.app{padding:12px 7px;gap:12px}.player{padding:5px 6px;gap:5px}.player b{font-size:11px}.player .avatar{width:27px;height:27px}.dice{width:58px;height:58px}.mini-token{width:36px;height:36px}.roll{padding:11px 13px}}
 </style>
 </head>
 <body>
 <main class="app">
-  <header class="brand">ZYVEX LUDO</header>
-  <section class="dock">
-    <div class="player"><div class="avatar" style="background:#c91520">🔴</div><div><div class="name">PLAYER 2</div><small>RED</small></div></div>
-    <div class="player right"><div><div class="name">PLAYER 3</div><small>GREEN</small></div><div class="avatar" style="background:#079b4a">🟢</div></div>
-  </section>
-  <section class="board" id="board" aria-label="Ludo board"></section>
-  <section class="dock">
-    <div class="player"><div class="avatar" style="background:#087fbd">🔵</div><div><div class="name">PLAYER 1</div><small>BLUE</small></div></div>
-    <div class="player right"><div><div class="name">PLAYER 4</div><small>YELLOW</small></div><div class="avatar" style="background:#caa900">🟡</div></div>
-  </section>
-  <div class="bottom-controls">
-    <div class="die" id="dice">⚀</div>
-    <button id="roll">ROLL DICE</button>
+  <div class="topbar"><div class="brand">ZYVEX LUDO</div><div class="status">4 PLAYER • CLASSIC</div></div>
+  <div class="player-strip">
+    <div class="player red"><div class="avatar">2</div><div><small>PLAYER</small><b>RED</b></div></div>
+    <div class="player green"><div class="avatar">3</div><div><small>PLAYER</small><b>GREEN</b></div></div>
   </div>
-  <div class="info" id="status">PLAYER 1-এর চাল • ডাইস রোল করুন</div>
+  <div class="board-wrap">
+    <div class="board">
+      <svg viewBox="0 0 600 600" role="img" aria-label="Four player Ludo board">
+        <rect width="600" height="600" fill="#fff"/>
+        <!-- home quadrants -->
+        <rect x="0" y="0" width="240" height="240" fill="#ed171f"/>
+        <rect x="360" y="0" width="240" height="240" fill="#00a84f"/>
+        <rect x="0" y="360" width="240" height="240" fill="#075078"/>
+        <rect x="360" y="360" width="240" height="240" fill="#ffd900"/>
+        <!-- home inner panels -->
+        <rect x="42" y="42" width="156" height="156" rx="3" fill="#fff" stroke="#ddd" stroke-width="3"/>
+        <rect x="402" y="42" width="156" height="156" rx="3" fill="#fff" stroke="#ddd" stroke-width="3"/>
+        <rect x="42" y="402" width="156" height="156" rx="3" fill="#fff" stroke="#ddd" stroke-width="3"/>
+        <rect x="402" y="402" width="156" height="156" rx="3" fill="#fff" stroke="#ddd" stroke-width="3"/>
+        <!-- track grid -->
+        <g stroke="#c9c9c9" stroke-width="2" fill="#fff">
+          <!-- top vertical -->
+          <path d="M240 0V240 M280 0V240 M320 0V240 M360 0V240 M240 0H360 M240 40H360 M240 80H360 M240 120H360 M240 160H360 M240 200H360"/>
+          <!-- bottom vertical -->
+          <path d="M240 360V600 M280 360V600 M320 360V600 M360 360V600 M240 360H360 M240 400H360 M240 440H360 M240 480H360 M240 520H360 M240 560H360"/>
+          <!-- left horizontal -->
+          <path d="M0 240H240 M0 280H240 M0 320H240 M0 360H240 M0 240V360 M40 240V360 M80 240V360 M120 240V360 M160 240V360 M200 240V360"/>
+          <!-- right horizontal -->
+          <path d="M360 240H600 M360 280H600 M360 320H600 M360 360H600 M360 240V360 M400 240V360 M440 240V360 M480 240V360 M520 240V360 M560 240V360"/>
+        </g>
+        <!-- colored home lanes -->
+        <g stroke="#c7c7c7" stroke-width="2">
+          <rect x="280" y="0" width="40" height="240" fill="#00a84f"/>
+          <rect x="360" y="280" width="240" height="40" fill="#ffd900"/>
+          <rect x="280" y="360" width="40" height="240" fill="#168ee0"/>
+          <rect x="0" y="280" width="240" height="40" fill="#ed171f"/>
+        </g>
+        <!-- safe stars -->
+        <g fill="#fff" stroke="#888" stroke-width="2">
+          <path d="M300 80l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/>
+          <path d="M520 300l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/>
+          <path d="M300 480l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/>
+          <path d="M80 300l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z"/>
+        </g>
+        <!-- center triangles -->
+        <path d="M240 240L360 240L300 300Z" fill="#00a84f"/>
+        <path d="M360 240L360 360L300 300Z" fill="#ffd900"/>
+        <path d="M360 360L240 360L300 300Z" fill="#168ee0"/>
+        <path d="M240 360L240 240L300 300Z" fill="#ed171f"/>
+        <!-- tokens -->
+        <g class="token">
+          <g fill="#c20e16" stroke="#fff" stroke-width="5"><circle cx="83" cy="83" r="23"/><circle cx="157" cy="83" r="23"/><circle cx="83" cy="157" r="23"/><circle cx="157" cy="157" r="23"/></g>
+          <g fill="#00a84f" stroke="#fff" stroke-width="5"><circle cx="443" cy="83" r="23"/><circle cx="517" cy="83" r="23"/><circle cx="443" cy="157" r="23"/><circle cx="517" cy="157" r="23"/></g>
+          <g fill="#168ee0" stroke="#fff" stroke-width="5"><circle cx="83" cy="443" r="23"/><circle cx="157" cy="443" r="23"/><circle cx="83" cy="517" r="23"/><circle cx="157" cy="517" r="23"/></g>
+          <g fill="#d6ad00" stroke="#fff" stroke-width="5"><circle cx="443" cy="443" r="23"/><circle cx="517" cy="443" r="23"/><circle cx="443" cy="517" r="23"/><circle cx="517" cy="517" r="23"/></g>
+          <g fill="#fff" font-size="24" text-anchor="middle" dominant-baseline="middle"> 
+            <text x="83" y="84">★</text><text x="157" y="84">★</text><text x="83" y="158">★</text><text x="157" y="158">★</text>
+            <text x="443" y="84">★</text><text x="517" y="84">★</text><text x="443" y="158">★</text><text x="517" y="158">★</text>
+            <text x="83" y="444">★</text><text x="157" y="444">★</text><text x="83" y="518">★</text><text x="157" y="518">★</text>
+            <text x="443" y="444">★</text><text x="517" y="444">★</text><text x="443" y="518">★</text><text x="517" y="518">★</text>
+          </g>
+        </g>
+        <!-- start arrows -->
+        <g font-size="26" font-weight="bold" text-anchor="middle"><text x="300" y="31" fill="#00a84f">↓</text><text x="570" y="315" fill="#d1ae00">←</text><text x="300" y="590" fill="#168ee0">↑</text><text x="30" y="315" fill="#ed171f">→</text></g>
+      </svg>
+    </div>
+  </div>
+  <div class="player-strip">
+    <div class="player blue"><div class="avatar">1</div><div><small>PLAYER</small><b>BLUE</b></div></div>
+    <div class="player yellow"><div class="avatar">4</div><div><small>PLAYER</small><b>YELLOW</b></div></div>
+  </div>
+  <div class="dice-row">
+    <div class="dice-panel"><div class="mini-token" style="background:#168ee0">★</div><div><div class="dice" id="dice" role="button" tabindex="0" aria-label="Roll dice">●</div><div class="dice-hint">TAP TO ROLL</div></div></div>
+    <button class="roll" id="roll">ROLL DICE</button>
+    <div class="dice-panel"><div class="dice" id="dice2">?</div><div class="mini-token" style="background:#d6ad00">★</div></div>
+  </div>
+  <div class="footer">ZYVEX • PLAY YOUR GAME</div>
 </main>
 <script>
-const board=document.getElementById('board');
-const colors={red:'#ed171f',green:'#079b4a',blue:'#079cdb',yellow:'#f2d500'};
-function cell(r,c,cls='cell'){
- const e=document.createElement('div');e.className=cls;
- e.style.gridRow=r+1;e.style.gridColumn=c+1;return e;
-}
-// Draw the 15 x 15 classic board cells.
-for(let r=0;r<15;r++)for(let c=0;c<15;c++){
- let e=cell(r,c);
- const zones=[
-  [r<6&&c<6,'red'],[r<6&&c>8,'green'],
-  [r>8&&c<6,'blue'],[r>8&&c>8,'yellow']
- ];
- const z=zones.find(x=>x[0]);
- if(z){
-   e.className='cell home '+z[1];
-   const inner=document.createElement('div');inner.className='home-inner';
-   for(let i=0;i<4;i++){const t=document.createElement('div');t.className='token';t.style.setProperty('--c',colors[z[1]]);t.style.setProperty('--d',colors[z[1]]);inner.appendChild(t)}
-   e.appendChild(inner);board.appendChild(e);continue;
- }
- // Four colored finishing lanes
- if(c===7&&r>=1&&r<=5)e.classList.add('lane-green');
- else if(r===7&&c>=9&&c<=13)e.classList.add('lane-yellow');
- else if(c===7&&r>=9&&r<=13)e.classList.add('lane-blue');
- else if(r===7&&c>=1&&c<=5)e.classList.add('lane-red');
- else e.classList.add('path');
- if((r===2&&c===6)||(r===6&&c===12)||(r===12&&c===8)||(r===8&&c===2))e.classList.add('safe');
- board.appendChild(e);
-}
-const center=cell(6,6,'center');center.style.gridRow='7 / span 3';center.style.gridColumn='7 / span 3';center.innerHTML='<span>ZYVEX</span>';board.appendChild(center);
-let current=1;const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
-document.getElementById('roll').addEventListener('click',()=>{
- const b=document.getElementById('roll'),d=document.getElementById('dice'),s=document.getElementById('status');
- b.disabled=true;let ticks=0;
- const timer=setInterval(()=>{d.textContent=faces[Math.floor(Math.random()*6)];ticks++;
- if(ticks>10){clearInterval(timer);const n=Math.floor(Math.random()*6)+1;d.textContent=faces[n-1];s.textContent=`PLAYER ${current} • DICE: ${n}`;current=current%4+1;b.disabled=false;}
- },85);
-});
+const dice=document.getElementById('dice'), roll=document.getElementById('roll');
+function toss(){dice.style.transform='rotate(360deg) scale(.92)';dice.textContent='⚄';setTimeout(()=>{const n=Math.floor(Math.random()*6)+1;dice.textContent=['','●','⚁','⚂','⚃','⚄','⚅'][n];dice.style.transform='none';},230);}
+roll.addEventListener('click',toss);dice.addEventListener('click',toss);
+dice.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toss();}});
 </script>
-</body>
-</html>
+</body></html>
