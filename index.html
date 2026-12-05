@@ -1,104 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Ludo Game</title>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#101522;
-  color:white;
-  font-family:Arial,sans-serif;
-  text-align:center;
-}
-h1{color:#ffd43b;margin-top:25px}
-.board{
-  width:92vw;
-  max-width:420px;
-  aspect-ratio:1;
-  margin:25px auto;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  grid-template-rows:1fr 1fr;
-  border:5px solid white;
-  border-radius:12px;
-  overflow:hidden;
-}
-.home{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:15px;
-}
-.red{background:#ed3434}
-.green{background:#16a765}
-.yellow{background:#f5c928}
-.blue{background:#2586f5}
-.token{
-  width:38px;height:38px;
-  background:white;
-  border:5px solid #333;
-  border-radius:50%;
-}
-.center{
-  background:white;
-  color:#111;
-  padding:15px;
-  font-weight:bold;
-}
-button{
-  padding:14px 25px;
-  border:0;
-  border-radius:12px;
-  background:#ffc928;
-  font-size:20px;
-  font-weight:bold;
-  margin:10px;
-}
-#dice{font-size:55px;margin:15px}
+*{box-sizing:border-box}body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif;padding:20px}
+main{max-width:520px;margin:25px auto;background:#1f2937;padding:22px;border-radius:18px;box-shadow:0 8px 30px #0005}
+h1{text-align:center;margin-top:4px}.muted{color:#cbd5e1;text-align:center}
+input,button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px}
+input{background:#0f172a;color:white;border:1px solid #475569}
+button{background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#dice{font-size:86px;text-align:center;padding:15px}
+#status{text-align:center;color:#93c5fd;min-height:24px}
+.admin{border-top:1px solid #475569;margin-top:20px;padding-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid button{font-size:22px;margin:0}
+.hidden{display:none}
 </style>
 </head>
 <body>
+<main>
+<h1>🎲 My Ludo Game</h1>
+<p class="muted">Live Dice Display</p>
+<div id="dice">⚀</div>
+<p id="status">Connecting to game…</p>
 
-<h1>🎲 MY LUDO GAME</h1>
-<p>Welcome to My Ludo</p>
+<section id="loginBox" class="admin">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin email" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button id="loginBtn">Login</button>
+<p class="muted">শুধু অনুমোদিত Admin Dice নিয়ন্ত্রণ করতে পারবেন।</p>
+</section>
 
-<div class="board">
-  <div class="home red">
-    <div class="token"></div><div class="token"></div>
-    <div class="token"></div><div class="token"></div>
-  </div>
-  <div class="home green">
-    <div class="token"></div><div class="token"></div>
-    <div class="token"></div><div class="token"></div>
-  </div>
-  <div class="home blue">
-    <div class="token"></div><div class="token"></div>
-    <div class="token"></div><div class="token"></div>
-  </div>
-  <div class="home yellow">
-    <div class="token"></div><div class="token"></div>
-    <div class="token"></div><div class="token"></div>
-  </div>
+<section id="adminBox" class="admin hidden">
+<h2>Secret Dice Control</h2>
+<p class="muted">যে সংখ্যা চাপবে, সব ডিভাইসে সেটিই দেখা যাবে।</p>
+<div class="grid">
+<button data-roll="1">⚀ 1</button><button data-roll="2">⚁ 2</button><button data-roll="3">⚂ 3</button>
+<button data-roll="4">⚃ 4</button><button data-roll="5">⚄ 5</button><button data-roll="6">⚅ 6</button>
 </div>
+<button id="randomBtn">🎲 Random Dice</button>
+<button id="logoutBtn" style="background:#475569">Logout</button>
+</section>
+</main>
 
-<h2>🎮 Ludo Players</h2>
-<div id="dice">🎲</div>
-<button onclick="rollDice()">ROLL DICE</button>
-<p id="result">Ready to Play!</p>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-function rollDice(){
- let number=Math.floor(Math.random()*6)+1;
- document.getElementById("dice").innerText=
- ["","⚀","⚁","⚂","⚃","⚄","⚅"][number];
- document.getElementById("result").innerText=
- "You got "+number+"!";
-}
-</script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBjjcbPRrs1TsnsdSTj9vwyuaFXUPCo5vo",
+  authDomain: "my-ludo-game-4e8bb.firebaseapp.com",
+  databaseURL: "https://my-ludo-game-4e8bb-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "my-ludo-game-4e8bb",
+  storageBucket: "my-ludo-game-4e8bb.firebasestorage.app",
+  messagingSenderId: "750085729471",
+  appId: "1:750085729471:web:8442173ec9267f893dea0a"
+};
+const ADMIN_UID = "eIfAtbtAduX6QNUSRAouyg3aszg1";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+const diceRef = db.ref("dice");
+const faces = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
+const diceEl = document.getElementById("dice");
+const statusEl = document.getElementById("status");
+const loginBox = document.getElementById("loginBox");
+const adminBox = document.getElementById("adminBox");
 
+diceRef.on("value", snap => {
+  const data = snap.val();
+  const n = data && Number(data.value);
+  if (n >= 1 && n <= 6) {
+    diceEl.textContent = faces[n];
+    statusEl.textContent = "সর্বশেষ Dice: " + n;
+  } else {
+    diceEl.textContent = "🎲";
+    statusEl.textContent = "Ready to play";
+  }
+}, err => statusEl.textContent = "Database error: " + err.message);
+
+auth.onAuthStateChanged(user => {
+  const isAdmin = !!user && user.uid === ADMIN_UID;
+  loginBox.classList.toggle("hidden", isAdmin);
+  adminBox.classList.toggle("hidden", !isAdmin);
+  if (user && !isAdmin) {
+    statusEl.textContent = "এই অ্যাকাউন্টের Admin অনুমতি নেই।";
+    auth.signOut();
+  }
+});
+
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+    statusEl.textContent = "Admin login successful";
+  } catch (e) {
+    statusEl.textContent = "Login হয়নি: " + e.message;
+  }
+};
+
+async function setDice(n) {
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    statusEl.textContent = "Admin access required";
+    return;
+  }
+  try {
+    await diceRef.set({value:n, updatedAt:firebase.database.ServerValue.TIMESTAMP});
+    statusEl.textContent = "Dice set to " + n;
+  } catch (e) {
+    statusEl.textContent = "Dice update হয়নি: " + e.message;
+  }
+}
+document.querySelectorAll("[data-roll]").forEach(btn => {
+  btn.onclick = () => setDice(Number(btn.dataset.roll));
+});
+document.getElementById("randomBtn").onclick = () => setDice(Math.floor(Math.random()*6)+1);
+document.getElementById("logoutBtn").onclick = () => auth.signOut();
+</script>
 </body>
 </html>
