@@ -1,52 +1,44 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Ludo Game</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#111827;color:#f8fafc;font-family:Arial,sans-serif;padding:20px}
-main{max-width:520px;margin:25px auto;background:#1f2937;padding:22px;border-radius:18px;box-shadow:0 8px 30px #0005}
-h1{text-align:center;margin-top:4px}.muted{color:#cbd5e1;text-align:center}
-input,button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;font-size:16px}
-input{background:#0f172a;color:white;border:1px solid #475569}
-button{background:#2563eb;color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-#dice{font-size:86px;text-align:center;padding:15px}
-#status{text-align:center;color:#93c5fd;min-height:24px}
-.admin{border-top:1px solid #475569;margin-top:20px;padding-top:16px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.grid button{font-size:22px;margin:0}
-.hidden{display:none}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#fff;text-align:center;padding:18px}
+.wrap{max-width:520px;margin:auto}.panel{background:#1e293b;padding:18px;border-radius:16px;margin:14px 0}
+h1{color:#facc15;margin:8px}.dice{font-size:76px;margin:10px}.btn{border:0;border-radius:10px;padding:12px 16px;margin:5px;font-size:16px;font-weight:bold;background:#facc15;color:#111827}
+input{width:100%;padding:12px;border-radius:9px;border:1px solid #64748b;margin:7px 0;font-size:16px}
+.small{color:#cbd5e1;font-size:14px}.hidden{display:none}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.status{color:#86efac;min-height:22px}
 </style>
 </head>
 <body>
-<main>
-<h1>🎲 My Ludo Game</h1>
-<p class="muted">Live Dice Display</p>
-<div id="dice">⚀</div>
-<p id="status">Connecting to game…</p>
-
-<section id="loginBox" class="admin">
-<h2>Admin Login</h2>
-<input id="email" type="email" placeholder="Admin email" autocomplete="username">
-<input id="password" type="password" placeholder="Password" autocomplete="current-password">
-<button id="loginBtn">Login</button>
-<p class="muted">শুধু অনুমোদিত Admin Dice নিয়ন্ত্রণ করতে পারবেন।</p>
-</section>
-
-<section id="adminBox" class="admin hidden">
-<h2>Secret Dice Control</h2>
-<p class="muted">যে সংখ্যা চাপবে, সব ডিভাইসে সেটিই দেখা যাবে।</p>
-<div class="grid">
-<button data-roll="1">⚀ 1</button><button data-roll="2">⚁ 2</button><button data-roll="3">⚂ 3</button>
-<button data-roll="4">⚃ 4</button><button data-roll="5">⚄ 5</button><button data-roll="6">⚅ 6</button>
+<div class="wrap">
+<h1>🎲 MY LUDO GAME</h1>
+<p class="small">Live Dice Control</p>
+<div class="panel">
+  <h2>ডাইস</h2>
+  <div id="diceFace" class="dice">⚀</div>
+  <p id="diceStatus" class="status">ডাইসের ফলাফল আসার অপেক্ষায়...</p>
+  <button class="btn" id="randomBtn">🎲 Random Dice</button>
 </div>
-<button id="randomBtn">🎲 Random Dice</button>
-<button id="logoutBtn" style="background:#475569">Logout</button>
-</section>
-</main>
-
+<div class="panel">
+  <h2>Admin Login</h2>
+  <input id="email" type="email" placeholder="Admin email">
+  <input id="password" type="password" placeholder="Password">
+  <button class="btn" id="loginBtn">Login</button>
+  <button class="btn" id="logoutBtn" style="display:none">Logout</button>
+  <p id="loginStatus" class="status"></p>
+</div>
+<div class="panel hidden" id="adminPanel">
+  <h2>Admin Dice Control</h2>
+  <p class="small">এখান থেকে ডাইসের সংখ্যা বেছে নাও</p>
+  <div class="grid" id="diceButtons"></div>
+  <p class="small">এই প্যানেল অন্য ফোন থেকেও ব্যবহার করা যাবে—একই Firebase Admin account দিয়ে লগইন করতে হবে।</p>
+</div>
+<p class="small">এটি ডাইস কন্ট্রোলের প্রাথমিক সংস্করণ। সম্পূর্ণ Ludo board ও multiplayer এখনো যোগ করা হয়নি।</p>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -60,67 +52,31 @@ const firebaseConfig = {
   messagingSenderId: "750085729471",
   appId: "1:750085729471:web:8442173ec9267f893dea0a"
 };
-const ADMIN_UID = "eIfAtbtAduX6QNUSRAouyg3aszg1";
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
-const diceRef = db.ref("dice");
-const faces = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
-const diceEl = document.getElementById("dice");
-const statusEl = document.getElementById("status");
-const loginBox = document.getElementById("loginBox");
-const adminBox = document.getElementById("adminBox");
-
-diceRef.on("value", snap => {
-  const data = snap.val();
-  const n = data && Number(data.value);
-  if (n >= 1 && n <= 6) {
-    diceEl.textContent = faces[n];
-    statusEl.textContent = "সর্বশেষ Dice: " + n;
-  } else {
-    diceEl.textContent = "🎲";
-    statusEl.textContent = "Ready to play";
-  }
-}, err => statusEl.textContent = "Database error: " + err.message);
-
-auth.onAuthStateChanged(user => {
-  const isAdmin = !!user && user.uid === ADMIN_UID;
-  loginBox.classList.toggle("hidden", isAdmin);
-  adminBox.classList.toggle("hidden", !isAdmin);
-  if (user && !isAdmin) {
-    statusEl.textContent = "এই অ্যাকাউন্টের Admin অনুমতি নেই।";
-    auth.signOut();
-  }
+const auth=firebase.auth(), db=firebase.database(), diceRef=db.ref("dice");
+const ADMIN_UID="eIfAtbtAduX6QNUSRAouyg3aszg1";
+const faces=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+const face=document.getElementById("diceFace");
+const statusEl=document.getElementById("diceStatus");
+function showDice(n){n=Number(n);if(n>=1&&n<=6){face.textContent=faces[n];statusEl.textContent="ডাইসের ফলাফল: "+n;}}
+diceRef.on("value",snap=>{const v=snap.val();if(v&&v.value)showDice(v.value);});
+document.getElementById("randomBtn").onclick=()=>{const n=Math.floor(Math.random()*6)+1;diceRef.set({value:n,updatedAt:Date.now()}).catch(e=>alert("ডাইস চালানো যায়নি: "+e.message));};
+const buttons=document.getElementById("diceButtons");
+for(let n=1;n<=6;n++){const b=document.createElement("button");b.className="btn";b.textContent=faces[n]+" "+n;b.onclick=()=>{if(auth.currentUser&&auth.currentUser.uid===ADMIN_UID){diceRef.set({value:n,updatedAt:Date.now()}).catch(e=>alert(e.message));}else alert("Admin হিসেবে লগইন করো");};buttons.appendChild(b);}
+auth.onAuthStateChanged(user=>{
+ const isAdmin=!!user&&user.uid===ADMIN_UID;
+ document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+ document.getElementById("loginBtn").style.display=user?"none":"inline-block";
+ document.getElementById("logoutBtn").style.display=user?"inline-block":"none";
+ document.getElementById("loginStatus").textContent=user?(isAdmin?"Admin login সফল হয়েছে":"এই অ্যাকাউন্টের Admin অনুমতি নেই"):"";
 });
-
-document.getElementById("loginBtn").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  try {
-    await auth.signInWithEmailAndPassword(email, password);
-    statusEl.textContent = "Admin login successful";
-  } catch (e) {
-    statusEl.textContent = "Login হয়নি: " + e.message;
-  }
+document.getElementById("loginBtn").onclick=async()=>{
+ const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
+ const msg=document.getElementById("loginStatus");
+ if(!email||!password){msg.textContent="ইমেইল ও পাসওয়ার্ড দাও";return;}
+ try{await auth.signInWithEmailAndPassword(email,password);msg.textContent="লগইন হচ্ছে...";}catch(e){msg.textContent="লগইন হয়নি: "+e.message;}
 };
-
-async function setDice(n) {
-  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
-    statusEl.textContent = "Admin access required";
-    return;
-  }
-  try {
-    await diceRef.set({value:n, updatedAt:firebase.database.ServerValue.TIMESTAMP});
-    statusEl.textContent = "Dice set to " + n;
-  } catch (e) {
-    statusEl.textContent = "Dice update হয়নি: " + e.message;
-  }
-}
-document.querySelectorAll("[data-roll]").forEach(btn => {
-  btn.onclick = () => setDice(Number(btn.dataset.roll));
-});
-document.getElementById("randomBtn").onclick = () => setDice(Math.floor(Math.random()*6)+1);
-document.getElementById("logoutBtn").onclick = () => auth.signOut();
+document.getElementById("logoutBtn").onclick=()=>auth.signOut();
 </script>
 </body>
 </html>
