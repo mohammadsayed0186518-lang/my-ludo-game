@@ -125,10 +125,13 @@ function draw(){
     if(pos<0){[c,r]=homes[p][j];}
     else if(pos>=52){[r,c]=lanes[p][Math.min(pos-52,4)];}
     else{const idx=(starts[p]+pos)%52;[r,c]=path[idx];}
-    const px=c*S+S/2,py=r*S+S/2,pinY=py-1;
+    const px=c*S+S/2,py=r*S+S/2;
+    // Home-yard pieces are deliberately small and centered inside each of the four circles.
+    const inYard=pos<0,scale=inYard?0.62:1,pinY=py;
     ctx.save();
-    ctx.shadowColor="#00000088";ctx.shadowBlur=7;ctx.shadowOffsetY=4;
-    const grad=ctx.createRadialGradient(px-5,pinY-7,2,px,pinY,17);
+    ctx.translate(px,py);ctx.scale(scale,scale);ctx.translate(-px,-py);
+    ctx.shadowColor="#00000066";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+    const grad=ctx.createRadialGradient(px-4,pinY-6,2,px,pinY,15);
     grad.addColorStop(0,"#ffffff");grad.addColorStop(0.2,colors[p]);grad.addColorStop(1,"#202020");
     ctx.beginPath();
     ctx.moveTo(px-7,pinY+3);
