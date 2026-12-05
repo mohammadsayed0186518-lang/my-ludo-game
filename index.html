@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Ludo Game</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101522;
+  color:white;
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+h1{color:#ffd43b;margin-top:25px}
+.board{
+  width:92vw;
+  max-width:420px;
+  aspect-ratio:1;
+  margin:25px auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  border:5px solid white;
+  border-radius:12px;
+  overflow:hidden;
+}
+.home{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+.red{background:#ed3434}
+.green{background:#16a765}
+.yellow{background:#f5c928}
+.blue{background:#2586f5}
+.token{
+  width:38px;height:38px;
+  background:white;
+  border:5px solid #333;
+  border-radius:50%;
+}
+.center{
+  background:white;
+  color:#111;
+  padding:15px;
+  font-weight:bold;
+}
+button{
+  padding:14px 25px;
+  border:0;
+  border-radius:12px;
+  background:#ffc928;
+  font-size:20px;
+  font-weight:bold;
+  margin:10px;
+}
+#dice{font-size:55px;margin:15px}
+</style>
+</head>
+<body>
+
+<h1>🎲 MY LUDO GAME</h1>
+<p>Welcome to My Ludo</p>
+
+<div class="board">
+  <div class="home red">
+    <div class="token"></div><div class="token"></div>
+    <div class="token"></div><div class="token"></div>
+  </div>
+  <div class="home green">
+    <div class="token"></div><div class="token"></div>
+    <div class="token"></div><div class="token"></div>
+  </div>
+  <div class="home blue">
+    <div class="token"></div><div class="token"></div>
+    <div class="token"></div><div class="token"></div>
+  </div>
+  <div class="home yellow">
+    <div class="token"></div><div class="token"></div>
+    <div class="token"></div><div class="token"></div>
+  </div>
+</div>
+
+<h2>🎮 Ludo Players</h2>
+<div id="dice">🎲</div>
+<button onclick="rollDice()">ROLL DICE</button>
+<p id="result">Ready to Play!</p>
+
+<script>
+function rollDice(){
+ let number=Math.floor(Math.random()*6)+1;
+ document.getElementById("dice").innerText=
+ ["","⚀","⚁","⚂","⚃","⚄","⚅"][number];
+ document.getElementById("result").innerText=
+ "You got "+number+"!";
+}
+</script>
+
+</body>
+</html>
