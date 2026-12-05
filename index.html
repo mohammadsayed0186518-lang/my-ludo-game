@@ -10,7 +10,7 @@
 .panel{background:#1e293bdd;border:1px solid #ffffff22;border-radius:18px;padding:13px;margin:12px 0;box-shadow:0 8px 24px #0005}
 .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.pill{padding:7px 11px;border-radius:20px;background:#0f172a;color:#e2e8f0;font-size:13px}
 #board{width:min(94vw,540px);height:min(94vw,540px);margin:10px auto;display:block;background:#fff;border:7px solid #f8fafc;border-radius:12px;box-shadow:0 10px 30px #0008;touch-action:manipulation}
-.controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.die{font-size:52px;line-height:1.1;min-width:64px;text-shadow:0 3px 8px #0008}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.audioControls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.audioControls button{font-size:13px;padding:9px 12px}.die{font-size:52px;line-height:1.1;min-width:64px;text-shadow:0 3px 8px #0008}
 button{border:0;border-radius:12px;padding:12px 17px;font-size:16px;font-weight:800;background:linear-gradient(#ffe58a,#f5b91d);color:#392600;box-shadow:0 4px 0 #a56b08;cursor:pointer}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #a56b08}button:disabled{opacity:.45}
 #message{min-height:24px;color:#fde68a;font-weight:700}.players{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.player{padding:9px 4px;border-radius:11px;background:#0f172a;border:2px solid transparent;font-size:12px}.player b{display:block;font-size:14px}.active{border-color:var(--gold);background:#334155}
@@ -22,7 +22,7 @@ input{width:100%;padding:11px;border-radius:9px;border:1px solid #64748b;margin:
 <h1>👑 ROYAL LUDO</h1><p class="sub">এক মোবাইলে ৪ জন • বন্ধুদের সঙ্গে খেলো</p>
 <div class="panel top"><span class="pill">🏆 Classic Ludo</span><span class="pill" id="turnLabel">🔴 Red-এর পালা</span><span class="pill">৪ খেলোয়াড়</span></div>
 <div class="panel"><canvas id="board" width="600" height="600" aria-label="Ludo board"></canvas>
-<div class="controls"><div class="die" id="die">⚀</div><button id="roll">🎲 DICE ROLL</button><button id="newGame">নতুন খেলা</button></div>
+<div class="controls"><div class="die" id="die">⚀</div><button id="roll">🎲 DICE ROLL</button><button id="newGame">নতুন খেলা</button></div><div class="audioControls"><button id="soundToggle">🔊 Sound: ON</button><button id="musicToggle">🎵 Music: OFF</button></div>
 <p id="message">ডাইস রোল করো। ৬ পেলে ঘুঁটি ঘর থেকে বের হবে।</p>
 <div class="players">
 <div class="player active" id="p0"><b class="red">🔴 RED</b><span>৪ ঘুঁটি</span></div>
@@ -38,6 +38,18 @@ input{width:100%;padding:11px;border-radius:9px;border:1px solid #64748b;margin:
 <script>
 const firebaseConfig={apiKey:"AIzaSyBjjcbPRrs1TsnsdSTj9vwyuaFXUPCo5vo",authDomain:"my-ludo-game-4e8bb.firebaseapp.com",databaseURL:"https://my-ludo-game-4e8bb-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"my-ludo-game-4e8bb",storageBucket:"my-ludo-game-4e8bb.firebasestorage.app",messagingSenderId:"750085729471",appId:"1:750085729471:web:8442173ec9267f893dea0a"};
 const ADMIN_UID="eIfAtbtAduX6QNUSRAouyg3aszg1";
+// Simple original game sounds generated in the browser (no audio files needed)
+let audioCtx=null,soundOn=true,musicOn=false,musicTimer=null,musicStep=0;
+function audioReady(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return !!audioCtx;}
+function tone(freq,duration=0.12,type="sine",volume=0.07,delay=0){if(!soundOn||!audioReady())return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0.0001,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(volume,audioCtx.currentTime+delay+0.015);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+delay+duration);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+duration+0.03);}
+function playDice(){[520,680,820].forEach((f,i)=>tone(f,0.07,"triangle",0.055,i*0.055));}
+function playMove(){tone(620,0.09,"sine",0.06);tone(880,0.1,"sine",0.045,0.07);}
+function playWin(){[523,659,784,1047].forEach((f,i)=>tone(f,0.28,"triangle",0.07,i*0.16));}
+const melody=[523,659,784,659,587,698,880,698,523,659,784,1047,880,784,659,587];
+function musicTick(){if(!musicOn||!soundOn)return;tone(melody[musicStep%melody.length],0.23,"sine",0.018);musicStep++;}
+document.getElementById("soundToggle").onclick=()=>{soundOn=!soundOn;document.getElementById("soundToggle").textContent=soundOn?"🔊 Sound: ON":"🔇 Sound: OFF";if(!soundOn&&musicOn){musicOn=false;clearInterval(musicTimer);document.getElementById("musicToggle").textContent="🎵 Music: OFF";}};
+document.getElementById("musicToggle").onclick=()=>{audioReady();musicOn=!musicOn;document.getElementById("musicToggle").textContent=musicOn?"🎵 Music: ON":"🎵 Music: OFF";if(musicOn){soundOn=true;document.getElementById("soundToggle").textContent="🔊 Sound: ON";musicTick();musicTimer=setInterval(musicTick,380);}else{clearInterval(musicTimer);}};
+
 let auth=null,db=null,diceRef=null;
 try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();diceRef=db.ref("dice");diceRef.on("value",s=>{const v=s.val();if(v&&v.value>=1&&v.value<=6&&auth&&auth.currentUser&&auth.currentUser.uid===ADMIN_UID){remoteValue=v.value;document.getElementById("message").textContent="Admin ডাইস দিয়েছে: "+v.value+" — এখন ঘুঁটি বেছে নাও";applyRoll(v.value);}});}catch(e){console.log(e)}
 const cvs=document.getElementById("board"),ctx=cvs.getContext("2d"),N=15,S=40;
@@ -69,13 +81,13 @@ for(let p=0;p<4;p++)for(let j=0;j<4;j++){let pos=pieces[p][j],x,y;if(pos<0){[x,y
 let same=[];for(let q=0;q<4;q++)for(let z=0;z<4;z++)if(q!==p){let pp=pieces[q][z];if(pp===pos&&pos>=0&&pos<52&&((starts[q]+pp)%52)==((starts[p]+pos)%52))same.push([q,z]);}
 ctx.beginPath();ctx.arc(px,py,13,0,Math.PI*2);ctx.fillStyle=colors[p];ctx.fill();ctx.lineWidth=(p===turn&&rolled)?4:2;ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText(String(j+1),px,py+4);clickTargets.push({p,j,x:px,y:py});}
 }
-function applyRoll(n){if(finished[turn]===4)return;rolled=n;document.getElementById("die").textContent=faces[n];let valid=pieces[turn].some(v=>v===-1?n===6:v<56);if(!valid){document.getElementById("message").textContent="চাল নেই। পরের খেলোয়াড়ের পালা।";setTimeout(nextTurn,800);}else{document.getElementById("message").textContent=n===6?"৬ পড়েছে! একটি ঘুঁটি বেছে নাও।":"একটি ঘুঁটি বেছে নাও।";}updateUI();draw();}
+function applyRoll(n){if(finished[turn]===4)return;playDice();rolled=n;document.getElementById("die").textContent=faces[n];let valid=pieces[turn].some(v=>v===-1?n===6:v<56);if(!valid){document.getElementById("message").textContent="চাল নেই। পরের খেলোয়াড়ের পালা।";setTimeout(nextTurn,800);}else{document.getElementById("message").textContent=n===6?"৬ পড়েছে! একটি ঘুঁটি বেছে নাও।":"একটি ঘুঁটি বেছে নাও।";}updateUI();draw();}
 document.getElementById("roll").onclick=()=>{if(rolled)return;let n=Math.floor(Math.random()*6)+1;applyRoll(n);};
 function nextTurn(extra=false){rolled=0;if(!extra)turn=(turn+1)%4;updateUI();draw();}
-cvs.addEventListener("click",e=>{if(!rolled)return;let r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*600/r.height;let hit=clickTargets.find(t=>t.p===turn&&Math.hypot(t.x-x,t.y-y)<25);if(!hit)return;let old=pieces[turn][hit.j],n=rolled;if(old===-1){if(n!==6)return;pieces[turn][hit.j]=0;}else{let dest=old+n;if(dest>56)return;pieces[turn][hit.j]=dest;}
+cvs.addEventListener("click",e=>{if(!rolled)return;let r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*600/r.height;let hit=clickTargets.find(t=>t.p===turn&&Math.hypot(t.x-x,t.y-y)<25);if(!hit)return;let old=pieces[turn][hit.j],n=rolled;if(old===-1){if(n!==6)return;pieces[turn][hit.j]=0;playMove();}else{let dest=old+n;if(dest>56)return;pieces[turn][hit.j]=dest;playMove();}
 if(pieces[turn][hit.j]>=56){finished[turn]++;document.getElementById("message").textContent=names[turn]+" একটি ঘুঁটি ঘরে নিয়েছে!";}
 else if(pieces[turn][hit.j]>=0&&pieces[turn][hit.j]<52){let global=(starts[turn]+pieces[turn][hit.j])%52;if(!safe.includes(global)){for(let p=0;p<4;p++)if(p!==turn)for(let j=0;j<4;j++){let op=pieces[p][j];if(op>=0&&op<52&&(starts[p]+op)%52===global)pieces[p][j]=-1;}}}
-let won=finished[turn]===4;let again=n===6||won;rolled=0;if(won){document.getElementById("message").textContent="🏆 "+names[turn]+" জিতেছে! নতুন খেলা চাপো।";document.getElementById("roll").disabled=true;}else if(again){document.getElementById("message").textContent="আবার ডাইস রোল করো!";}else{turn=(turn+1)%4;document.getElementById("message").textContent="এবার "+names[turn]+"-এর পালা।";}updateUI();draw();});
+let won=finished[turn]===4;let again=n===6||won;rolled=0;if(won){playWin();document.getElementById("message").textContent="🏆 "+names[turn]+" জিতেছে! নতুন খেলা চাপো।";document.getElementById("roll").disabled=true;}else if(again){document.getElementById("message").textContent="আবার ডাইস রোল করো!";}else{turn=(turn+1)%4;document.getElementById("message").textContent="এবার "+names[turn]+"-এর পালা।";}updateUI();draw();});
 document.getElementById("newGame").onclick=reset;
 document.getElementById("login").onclick=async()=>{let m=document.getElementById("loginMsg");if(!auth){m.textContent="Firebase সংযোগ পাওয়া যায়নি";return;}try{await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);m.textContent="লগইন সফল";}catch(e){m.textContent="লগইন হয়নি: "+e.message;}};
 document.getElementById("logout").onclick=()=>auth&&auth.signOut();
