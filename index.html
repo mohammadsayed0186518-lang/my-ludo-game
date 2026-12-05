@@ -106,60 +106,30 @@ const safe=[0,8,13,21,26,34,39,47];
 function fresh(){pieces=names.map(()=>Array.from({length:4},()=>({step:-1,emoji:""})));turn=0;dice=0;rolled=false;animating=false;updateUI();draw();}
 function cell(x,y,color){ctx.fillStyle=color;ctx.fillRect(x*S,y*S,S,S);ctx.strokeStyle="#9b9b9b";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)}
 function draw(){
- ctx.clearRect(0,0,750,750);
- ctx.fillStyle="#e6e6e6";ctx.fillRect(0,0,750,750);
- // Four large home bases, matching the supplied 15x15 CSS design.
- const bases=[
-  {p:1,x:0,y:0,c:colors[1]},   // red, top-left
-  {p:2,x:9,y:0,c:colors[2]},   // green, top-right
-  {p:0,x:0,y:9,c:colors[0]},   // blue, bottom-left
-  {p:3,x:9,y:9,c:colors[3]}    // yellow, bottom-right
- ];
- bases.forEach(({x,y,c})=>{
-  ctx.fillStyle=c;ctx.fillRect(x*S,y*S,6*S,6*S);
-  ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,6*S,6*S);
-  ctx.fillStyle="#e6e6e6";ctx.fillRect((x+1)*S,(y+1)*S,4*S,4*S);
-  ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect((x+1)*S,(y+1)*S,4*S,4*S);
- });
- // The 52 shared track squares.
- path.forEach(([x,y],i)=>{
-  let fill="#e6e6e6";
-  if(i===starts[0])fill=colors[0];
-  if(i===starts[1])fill=colors[1];
-  if(i===starts[2])fill=colors[2];
-  if(i===starts[3])fill=colors[3];
-  if(safe.includes(i))fill="#d9d9d9";
-  cell(x,y,fill,"#333");
- });
- // Five colored home-lane squares for each player; the sixth enters the center.
- lanes.forEach((lane,p)=>lane.slice(0,5).forEach(([x,y])=>cell(x,y,colors[p],"#333")));
- // Center 3x3 with four colored triangles: green top, yellow right, blue bottom, red left.
- ctx.fillStyle="#e6e6e6";ctx.fillRect(6*S,6*S,3*S,3*S);
- ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.strokeRect(6*S,6*S,3*S,3*S);
- const cx=7.5*S,cy=7.5*S;
- const triangles=[
-  {c:colors[2],pts:[[6*S,6*S],[9*S,6*S],[cx,cy]]},
-  {c:colors[3],pts:[[9*S,6*S],[9*S,9*S],[cx,cy]]},
-  {c:colors[0],pts:[[9*S,9*S],[6*S,9*S],[cx,cy]]},
-  {c:colors[1],pts:[[6*S,9*S],[6*S,6*S],[cx,cy]]}
- ];
- triangles.forEach(t=>{ctx.beginPath();ctx.moveTo(...t.pts[0]);ctx.lineTo(...t.pts[1]);ctx.lineTo(...t.pts[2]);ctx.closePath();ctx.fillStyle=t.c;ctx.fill();ctx.strokeStyle="#000";ctx.lineWidth=1;ctx.stroke()});
- // Thin grid lines around the playable middle cells, not across the large home bases.
- // Re-outline path and lane squares for crisp cell boundaries.
- path.forEach(([x,y])=>{ctx.strokeStyle="#333";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)});
- lanes.forEach(lane=>lane.slice(0,5).forEach(([x,y])=>{ctx.strokeStyle="#333";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)}));
- // Four circles in each colored home, matching the supplied design.
- yards.forEach((set,p)=>set.forEach(([x,y])=>{
-  ctx.beginPath();ctx.fillStyle=colors[p];ctx.strokeStyle="#000";ctx.lineWidth=1.5;
-  ctx.arc(x*S,y*S,22,0,Math.PI*2);ctx.fill();ctx.stroke();
- }));
- // Pieces stay above the board artwork.
+ ctx.clearRect(0,0,750,750);ctx.fillStyle="#fffdf6";ctx.fillRect(0,0,750,750);
+ // home bases
+ const homes=[["#e53935",0,0],["#22a45a",9,0],["#2878ed",0,9],["#f0bd22",9,9]];
+ homes.forEach(([c,x,y])=>{ctx.fillStyle=c;ctx.fillRect(x*S,y*S,6*S,6*S);ctx.fillStyle="#fff";ctx.fillRect((x+1)*S,(y+1)*S,4*S,4*S);ctx.strokeStyle=c;ctx.lineWidth=5;ctx.strokeRect((x+1)*S+3,(y+1)*S+3,4*S-6,4*S-6)});
+ // path squares
+ path.forEach(([x,y],i)=>{cell(x,y,"#fff");if(i===0)cell(x,y,colors[0]);if(i===13)cell(x,y,colors[1]);if(i===26)cell(x,y,colors[2]);if(i===39)cell(x,y,colors[3]);});
+ // home lanes: top green, left red, bottom blue, right yellow
+ lanes[0].forEach(([x,y])=>cell(x,y,colors[0]));lanes[1].forEach(([x,y])=>cell(x,y,colors[1]));lanes[2].forEach(([x,y])=>cell(x,y,colors[2]));lanes[3].forEach(([x,y])=>cell(x,y,colors[3]));
+ // center four directional triangles
+ ctx.fillStyle=colors[2];ctx.beginPath();ctx.moveTo(7*S,7*S);ctx.lineTo(8*S,7*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
+ ctx.fillStyle=colors[3];ctx.beginPath();ctx.moveTo(8*S,7*S);ctx.lineTo(8*S,8*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
+ ctx.fillStyle=colors[0];ctx.beginPath();ctx.moveTo(8*S,8*S);ctx.lineTo(7*S,8*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
+ ctx.fillStyle=colors[1];ctx.beginPath();ctx.moveTo(7*S,8*S);ctx.lineTo(7*S,7*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
+ // grid outline
+ ctx.strokeStyle="#777";ctx.lineWidth=1;for(let i=0;i<=15;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,750);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(750,i*S);ctx.stroke()}
+ // yard circles
+ yards.forEach((set,p)=>set.forEach(([x,y],j)=>{ctx.beginPath();ctx.fillStyle=colors[p]+"22";ctx.strokeStyle=colors[p];ctx.lineWidth=3;ctx.arc(x*S,y*S,17,0,Math.PI*2);ctx.fill();ctx.stroke()}));
+ // tokens with cell-centered pin markers
  const occupied={};
  pieces.forEach((arr,p)=>arr.forEach((piece,j)=>{
    let x,y;
    if(piece.step<0){[x,y]=yards[p][j];}
    else if(piece.step>=57){[x,y]=[7.5+(j%2)*.22,7.5+Math.floor(j/2)*.22];}
-   else if(piece.step>=52){[x,y]=lanes[p][Math.min(5,piece.step-52)].map(v=>v+.5);}
+   else if(piece.step>=52){[x,y]=lanes[p][piece.step-52].map(v=>v+.5);}
    else {const pos=path[(starts[p]+piece.step)%52];[x,y]=[pos[0]+.5,pos[1]+.5];}
    const key=x.toFixed(2)+","+y.toFixed(2);const stack=occupied[key]||0;occupied[key]=stack+1;
    const cx=x*S+(stack%2)*8-4,cy=y*S+Math.floor(stack/2)*8-4;
