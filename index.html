@@ -1,187 +1,203 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Royal Ludo</title>
 <style>
-:root{--bg:#101827;--panel:#1b2940;--gold:#f5c75e}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263b5c,#0d1523 70%);color:#fff;font-family:system-ui,"Noto Sans Bengali",sans-serif;min-height:100vh;padding:14px}
-.wrap{max-width:760px;margin:auto}.top{text-align:center;margin-bottom:12px}.top h1{margin:2px 0;color:#ffd66d;letter-spacing:1px;text-shadow:0 2px 12px #000}.top p{margin:0;color:#c7d4e8;font-size:13px}
-.game{background:#18263b;border:1px solid #415575;border-radius:18px;padding:12px;box-shadow:0 16px 40px #0008}
-.board-wrap{max-width:620px;margin:auto;position:relative}
-canvas{width:100%;height:auto;display:block;border-radius:12px;background:#f8f5ec;touch-action:manipulation}
-.controls{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
-button{border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:15px;background:linear-gradient(#ffe18a,#e7a92f);color:#34220a;box-shadow:0 3px 0 #9d681b;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.die{font-size:30px;font-weight:900;min-width:58px;height:58px;border-radius:14px;background:#fff;color:#172238;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #d8deea}
-.status{text-align:center;color:#f5e7c0;font-weight:700;min-height:24px}
-.turns{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
-.turn{padding:6px 10px;border-radius:20px;background:#263852;font-size:13px;border:2px solid transparent}
-.turn.active{border-color:#ffe18a;background:#394d68}
-.admin{margin-top:14px;background:#111d30;border:1px solid #344b6c;border-radius:14px;padding:12px}
-.admin h3{margin:0 0 8px;color:#ffdb82;font-size:16px}
-.admin input,.admin select{min-width:0;max-width:100%;padding:9px;border-radius:8px;border:1px solid #637795;background:#f5f7fb;color:#152238}
-.admin .row{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}
-.admin small{color:#aebed5}.hidden{display:none}.msg{font-size:13px;color:#cbd8e9;margin-top:6px}
-@media(max-width:420px){body{padding:7px}.game{padding:7px}.controls button{padding:10px 13px}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="top"><h1>👑 ROYAL LUDO</h1><p>চারজনের লুডু • নিজেরা খেলুন</p></header>
-  <main class="game">
-    <div class="board-wrap"><canvas id="board" width="750" height="750" aria-label="লুডু বোর্ড"></canvas></div>
-    <div class="status" id="status">🔵 নীলের পালা — ৬ পেলে ঘুঁটি বের হবে</div>
-    <div class="controls">
-      <div class="die" id="die">⚄</div>
-      <button id="roll">🎲 ডাইস ফেলুন</button>
-      <button id="music">🔊 সাউন্ড চালু</button>
-      <button id="reset">↻ নতুন খেলা</button>
-    </div>
-    <div class="turns" id="turns"></div>
-    <section class="admin">
-      <h3>🔐 Admin Dice Control</h3>
-      <div id="loginArea">
-        <div class="row"><input id="email" type="email" placeholder="Admin email"><input id="password" type="password" placeholder="Password"></div>
-        <button id="login">লগইন</button>
-      </div>
-      <div id="controlArea" class="hidden">
-        <div class="row"><select id="remoteDice"><option value="1">১</option><option value="2">২</option><option value="3">৩</option><option value="4">৪</option><option value="5">৫</option><option value="6">৬</option></select><button id="sendDice">ডাইস পাঠান</button><button id="logout">লগআউট</button></div>
-      </div>
-      <div class="msg" id="adminMsg">অন্য মোবাইল থেকেও লগইন করে ডাইস নিয়ন্ত্রণ করা যাবে।</div>
-      <small>নোট: Firebase Authentication ও Realtime Database চালু থাকতে হবে।</small>
-    </section>
-  </main>
-</div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBjjcbPRrs1TsnsdSTj9vwyuaFXUPCo5vo",
-  authDomain: "my-ludo-game-4e8bb.firebaseapp.com",
-  databaseURL: "https://my-ludo-game-4e8bb-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "my-ludo-game-4e8bb",
-  storageBucket: "my-ludo-game-4e8bb.firebasestorage.app",
-  messagingSenderId: "750085729471",
-  appId: "1:750085729471:web:8442173ec9267f893dea0a"
-};
+:root{--bg:#101827;--panel:#1e293b;--gold:#ffd34e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263a59,#0b1220 65%);color:#fff;font-family:system-ui,Arial,sans-serif;text-align:center;padding:14px}
+.wrap{max-width:620px;margin:auto}h1{margin:6px 0;color:var(--gold);letter-spacing:1px;text-shadow:0 2px 8px #000} .sub{color:#cbd5e1;margin:0 0 12px}
+.panel{background:#1e293bdd;border:1px solid #ffffff22;border-radius:18px;padding:13px;margin:12px 0;box-shadow:0 8px 24px #0005}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.pill{padding:7px 11px;border-radius:20px;background:#0f172a;color:#e2e8f0;font-size:13px}
+#board{width:min(94vw,540px);height:min(94vw,540px);margin:10px auto;display:block;background:#fff;border:7px solid #f8fafc;border-radius:12px;box-shadow:0 10px 30px #0008;touch-action:manipulation}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}.audioControls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.audioControls button{font-size:13px;padding:9px 12px}.die{font-size:52px;line-height:1.1;min-width:64px;text-shadow:0 3px 8px #0008}
+button{border:0;border-radius:12px;padding:12px 17px;font-size:16px;font-weight:800;background:linear-gradient(#ffe58a,#f5b91d);color:#392600;box-shadow:0 4px 0 #a56b08;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #a56b08}button:disabled{opacity:.45}
+#message{min-height:24px;color:#fde68a;font-weight:700}.players{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.player{padding:9px 4px;border-radius:11px;background:#0f172a;border:2px solid transparent;font-size:12px}.player b{display:block;font-size:14px}.active{border-color:var(--gold);background:#334155}
+.red{color:#ff5555}.blue{color:#4ca6ff}.green{color:#42d879}.yellow{color:#ffd34e}
+input{width:100%;padding:11px;border-radius:9px;border:1px solid #64748b;margin:5px 0;background:#0f172a;color:white;font-size:15px}
+.admin{display:none}.small{font-size:12px;color:#cbd5e1;line-height:1.5}.diceBtns{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.diceBtns button{padding:10px 0}
+</style></head>
+<body><main class="wrap">
+<h1>👑 ROYAL LUDO</h1><p class="sub">🔴 লাল: ওপরের বাম • 🟢 সবুজ: ওপরের ডান • 🔵 নীল: নিচের বাম • 🟡 হলুদ: নিচের ডান</p>
+<div class="panel top"><span class="pill">🏆 Classic Ludo</span><span class="pill" id="turnLabel">🔵 Blue-এর পালা</span><span class="pill">৪ খেলোয়াড়</span></div>
+<div class="panel"><canvas id="board" width="600" height="600" aria-label="Ludo board"></canvas>
+<div class="controls"><div class="die" id="die">⚀</div><button id="roll">🎲 DICE ROLL</button><button id="newGame">নতুন খেলা</button></div><div class="audioControls"><button id="soundToggle">🔊 Sound: ON</button><button id="musicToggle">🎵 Music: OFF</button></div>
+<p id="message">ডাইস রোল করো। ৬ পেলে ঘুঁটি ঘর থেকে বের হবে।</p>
+<div class="players">
+<div class="player active" id="p0"><b class="red">🔴 RED</b><span>৪ ঘুঁটি</span></div>
+<div class="player" id="p1"><b class="green">🟢 GREEN</b><span>৪ ঘুঁটি</span></div>
+<div class="player" id="p2"><b class="yellow">🟡 YELLOW</b><span>৪ ঘুঁটি</span></div>
+<div class="player" id="p3"><b class="blue">🔵 BLUE</b><span>৪ ঘুঁটি</span></div>
+</div></div>
+<div class="panel"><h3>🔐 Admin Login</h3><input id="email" type="email" placeholder="Admin email"><input id="password" type="password" placeholder="Password"><button id="login">Login</button> <button id="logout" style="display:none">Logout</button><p id="loginMsg" class="small"></p>
+<div id="admin" class="admin"><h3>Admin Dice Control</h3><div class="diceBtns" id="diceBtns"></div><p class="small">অন্য ফোনে একই Admin account দিয়ে লগইন করে ডাইস নিয়ন্ত্রণ করা যাবে।</p></div></div>
+<p class="small">নিজস্ব Royal Ludo ডিজাইন। এটি স্থানীয় ৪-খেলোয়াড় সংস্করণ; অনলাইন মাল্টিপ্লেয়ার নেই।</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyBjjcbPRrs1TsnsdSTj9vwyuaFXUPCo5vo",authDomain:"my-ludo-game-4e8bb.firebaseapp.com",databaseURL:"https://my-ludo-game-4e8bb-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"my-ludo-game-4e8bb",storageBucket:"my-ludo-game-4e8bb.firebasestorage.app",messagingSenderId:"750085729471",appId:"1:750085729471:web:8442173ec9267f893dea0a"};
 const ADMIN_UID="eIfAtbtAduX6QNUSRAouyg3aszg1";
-const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getDatabase(app);
-const canvas=document.getElementById("board"),ctx=canvas.getContext("2d");
-const S=50, colors=["#2878ed","#e53935","#22a45a","#f0bd22"];
-const names=["নীল","লাল","সবুজ","হলুদ"], emojis=["🔵","🔴","🟢","🟡"];
-// Track order: blue, red, green, yellow. Board corners: red TL, green TR, blue BL, yellow BR.
-const path=[
-[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
-[0,7],[0,6],[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
-[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
-[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
-[7,14],[6,14]
-];
-// player starts: blue bottom-left, red top-left, green top-right, yellow bottom-right
+
+/* Original Ludo-style sound effects and background melody */
+let audioCtx=null,soundOn=true,musicOn=false,musicTimer=null,musicStep=0;
+function audioReady(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return !!audioCtx;}
+function tone(freq,duration=0.15,type="sine",volume=0.06,delay=0){if(!soundOn||!audioReady())return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime+delay);g.gain.setValueAtTime(0.001,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(volume,audioCtx.currentTime+delay+0.02);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+delay+duration);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+duration+0.03);}
+function noise(duration=0.12,volume=0.035,delay=0){if(!soundOn||!audioReady())return;const length=Math.floor(audioCtx.sampleRate*duration),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);const src=audioCtx.createBufferSource(),gain=audioCtx.createGain();src.buffer=buffer;gain.gain.value=volume;src.connect(gain);gain.connect(audioCtx.destination);src.start(audioCtx.currentTime+delay);}
+function playDice(){noise(0.22,0.055);[340,470,390,570,450].forEach((f,i)=>tone(f,0.08,"square",0.03,i*0.065));tone(760,0.16,"triangle",0.065,0.38);}
+function playMove(){tone(560,0.075,"triangle",0.07);tone(820,0.055,"sine",0.035,0.035);}
+function playCapture(){tone(260,0.12,"square",0.055);tone(520,0.16,"triangle",0.065,0.12);tone(780,0.2,"triangle",0.065,0.25);}
+function playWin(){[523,659,784,1047,784,1047,1318].forEach((f,i)=>tone(f,0.28,"triangle",0.07,i*0.17));}
+const melody=[523,659,784,659,587,698,880,698,523,659,784,880,1047,880,784,659,587,698,784,698,523,659,784,1047];
+function musicTick(){if(!musicOn||!soundOn||!audioReady())return;const note=melody[musicStep%melody.length];tone(note,0.28,"sine",0.023);if(musicStep%4===0)tone(note/2,0.32,"triangle",0.016);musicStep++;}
+document.getElementById("soundToggle").onclick=()=>{soundOn=!soundOn;document.getElementById("soundToggle").textContent=soundOn?"🔊 Sound: ON":"🔇 Sound: OFF";if(!soundOn&&musicOn){musicOn=false;clearInterval(musicTimer);document.getElementById("musicToggle").textContent="🎵 Music: OFF";}};
+document.getElementById("musicToggle").onclick=()=>{audioReady();musicOn=!musicOn;document.getElementById("musicToggle").textContent=musicOn?"🎵 Music: ON":"🎵 Music: OFF";if(musicOn){soundOn=true;document.getElementById("soundToggle").textContent="🔊 Sound: ON";musicTick();musicTimer=setInterval(musicTick,330);}else clearInterval(musicTimer);};
+
+let auth=null,db=null,diceRef=null;
+try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();diceRef=db.ref("dice");diceRef.on("value",s=>{const v=s.val();if(v&&v.value>=1&&v.value<=6&&auth&&auth.currentUser&&auth.currentUser.uid===ADMIN_UID){remoteValue=v.value;document.getElementById("message").textContent="Admin ডাইস দিয়েছে: "+v.value+" — এখন ঘুঁটি বেছে নাও";applyRoll(v.value);}});}catch(e){console.log(e)}
+const cvs=document.getElementById("board"),ctx=cvs.getContext("2d"),N=15,S=40;
+const colors=["#e53935","#22a65a","#f5c928","#2587e8"],names=["Red","Green","Yellow","Blue"],faces=["","⚀","⚁","⚂","⚃","⚄","⚅"];
 const starts=[0,13,26,39];
-const lanes=[
-[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
-[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
-[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
-[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+const path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const lanes=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
+const homes=[
+  [[1.7,1.7],[4.3,1.7],[1.7,4.3],[4.3,4.3]],
+  [[10.7,1.7],[13.3,1.7],[10.7,4.3],[13.3,4.3]],
+  [[10.7,10.7],[13.3,10.7],[10.7,13.3],[13.3,13.3]],
+  [[1.7,10.7],[4.3,10.7],[1.7,13.3],[4.3,13.3]]
 ];
-const yards=[
-[[1.7,9.7],[4.3,9.7],[1.7,12.3],[4.3,12.3]],
-[[1.7,1.7],[4.3,1.7],[1.7,4.3],[4.3,4.3]],
-[[9.7,1.7],[12.3,1.7],[9.7,4.3],[12.3,4.3]],
-[[9.7,9.7],[12.3,9.7],[9.7,12.3],[12.3,12.3]]
-];
-let pieces,turn=0,dice=0,rolled=false,animating=false,music=false,audioCtx=null,lastRemote=null;
 const safe=[0,8,13,21,26,34,39,47];
-function fresh(){pieces=names.map(()=>Array.from({length:4},()=>({step:-1,emoji:""})));turn=0;dice=0;rolled=false;animating=false;updateUI();draw();}
-function cell(x,y,color){ctx.fillStyle=color;ctx.fillRect(x*S,y*S,S,S);ctx.strokeStyle="#9b9b9b";ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S)}
+let pieces,turn,rolled,finished,capturedEmojis,remoteValue=null,clickTargets=[],moving=false;
+function reset(){moving=false;pieces=Array.from({length:4},()=>Array(4).fill(-1));capturedEmojis=Array.from({length:4},()=>Array(4).fill(false));turn=3;rolled=0;finished=Array(4).fill(0);document.getElementById("die").textContent="⚀";document.getElementById("message").textContent="ডাইস রোল করো। ৬ পেলে ঘুঁটি ঘর থেকে বের হবে।";updateUI();draw();}
+function updateUI(){document.getElementById("turnLabel").textContent=["🔴","🟢","🟡","🔵"][turn]+" "+names[turn]+"-এর পালা";for(let i=0;i<4;i++)document.getElementById("p"+i).classList.toggle("active",i===turn);document.getElementById("roll").disabled=!!rolled||moving||finished[turn]===4;}
+function cell(x,y,fill,stroke="#64748b"){ctx.fillStyle=fill;ctx.fillRect(x*S,y*S,S,S);ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.strokeRect(x*S,y*S,S,S);}
 function draw(){
- ctx.clearRect(0,0,750,750);ctx.fillStyle="#fffdf6";ctx.fillRect(0,0,750,750);
- // home bases
- const homes=[["#e53935",0,0],["#22a45a",9,0],["#2878ed",0,9],["#f0bd22",9,9]];
- homes.forEach(([c,x,y])=>{ctx.fillStyle=c;ctx.fillRect(x*S,y*S,6*S,6*S);ctx.fillStyle="#fff";ctx.fillRect((x+1)*S,(y+1)*S,4*S,4*S);ctx.strokeStyle=c;ctx.lineWidth=5;ctx.strokeRect((x+1)*S+3,(y+1)*S+3,4*S-6,4*S-6)});
- // path squares
- path.forEach(([x,y],i)=>{cell(x,y,"#fff");if(i===0)cell(x,y,colors[0]);if(i===13)cell(x,y,colors[1]);if(i===26)cell(x,y,colors[2]);if(i===39)cell(x,y,colors[3]);});
- // home lanes: top green, left red, bottom blue, right yellow
- lanes[0].forEach(([x,y])=>cell(x,y,colors[0]));lanes[1].forEach(([x,y])=>cell(x,y,colors[1]));lanes[2].forEach(([x,y])=>cell(x,y,colors[2]));lanes[3].forEach(([x,y])=>cell(x,y,colors[3]));
- // center four directional triangles
- ctx.fillStyle=colors[2];ctx.beginPath();ctx.moveTo(7*S,7*S);ctx.lineTo(8*S,7*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- ctx.fillStyle=colors[3];ctx.beginPath();ctx.moveTo(8*S,7*S);ctx.lineTo(8*S,8*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- ctx.fillStyle=colors[0];ctx.beginPath();ctx.moveTo(8*S,8*S);ctx.lineTo(7*S,8*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- ctx.fillStyle=colors[1];ctx.beginPath();ctx.moveTo(7*S,8*S);ctx.lineTo(7*S,7*S);ctx.lineTo(7.5*S,7.5*S);ctx.fill();
- // grid outline
- ctx.strokeStyle="#777";ctx.lineWidth=1;for(let i=0;i<=15;i++){ctx.beginPath();ctx.moveTo(i*S,0);ctx.lineTo(i*S,750);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*S);ctx.lineTo(750,i*S);ctx.stroke()}
- // yard circles
- yards.forEach((set,p)=>set.forEach(([x,y],j)=>{ctx.beginPath();ctx.fillStyle=colors[p]+"22";ctx.strokeStyle=colors[p];ctx.lineWidth=3;ctx.arc(x*S,y*S,17,0,Math.PI*2);ctx.fill();ctx.stroke()}));
- // tokens with cell-centered pin markers
- const occupied={};
- pieces.forEach((arr,p)=>arr.forEach((piece,j)=>{
-   let x,y;
-   if(piece.step<0){[x,y]=yards[p][j];}
-   else if(piece.step>=57){[x,y]=[7.5+(j%2)*.22,7.5+Math.floor(j/2)*.22];}
-   else if(piece.step>=52){[x,y]=lanes[p][piece.step-52].map(v=>v+.5);}
-   else {const pos=path[(starts[p]+piece.step)%52];[x,y]=[pos[0]+.5,pos[1]+.5];}
-   const key=x.toFixed(2)+","+y.toFixed(2);const stack=occupied[key]||0;occupied[key]=stack+1;
-   const cx=x*S+(stack%2)*8-4,cy=y*S+Math.floor(stack/2)*8-4;
-   drawPin(cx,cy,colors[p],p,j,piece.emoji);
- }));
+  ctx.clearRect(0,0,600,600);
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,600,600);
+  // Four 6x6 home areas
+  const zones=[
+    {x:0,y:0,c:colors[0]},
+    {x:360,y:0,c:colors[1]},
+    {x:360,y:360,c:colors[2]},
+    {x:0,y:360,c:colors[3]}
+  ];
+  zones.forEach(z=>{
+    ctx.fillStyle=z.c;ctx.fillRect(z.x,z.y,240,240);
+    ctx.fillStyle="#ffffff";ctx.fillRect(z.x+30,z.y+30,180,180);
+    ctx.strokeStyle="#d1d5db";ctx.lineWidth=2;ctx.strokeRect(z.x+30,z.y+30,180,180);
+  });
+  // Home circles
+  for(let p=0;p<4;p++)for(let j=0;j<4;j++){
+    const [gx,gy]=homes[p][j],x=gx*S,y=gy*S;
+    ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);
+    ctx.fillStyle="#e5e7eb";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=colors[p];ctx.stroke();
+  }
+  // Main 52-square track
+  path.forEach(([r,c],idx)=>{
+    let fill="#ffffff";
+    if(idx===starts[0])fill="#ffcdd2";
+    if(idx===starts[1])fill="#c8e6c9";
+    if(idx===starts[2])fill="#fff3b0";
+    if(idx===starts[3])fill="#bbdefb";
+    if(safe.includes(idx))fill="#e8edf3";
+    cell(c,r,fill,"#9ca3af");
+    if(safe.includes(idx)){
+      ctx.fillStyle="#64748b";ctx.font="bold 19px Arial";ctx.textAlign="center";
+      ctx.fillText("★",c*S+20,r*S+26);
+    }
+  });
+  // Four colored home lanes, five cells each
+  for(let p=0;p<4;p++)for(let j=0;j<5;j++){
+    const [r,c]=lanes[p][j];cell(c,r,colors[p],"#ffffff");
+    ctx.strokeStyle="#ffffff";ctx.lineWidth=1;ctx.strokeRect(c*S+5,r*S+5,S-10,S-10);
+  }
+  // Center finish: green top, yellow right, blue bottom, red left
+  ctx.beginPath();ctx.moveTo(240,240);ctx.lineTo(360,240);ctx.lineTo(300,300);ctx.closePath();ctx.fillStyle=colors[1];ctx.fill();
+  ctx.beginPath();ctx.moveTo(360,240);ctx.lineTo(360,360);ctx.lineTo(300,300);ctx.closePath();ctx.fillStyle=colors[2];ctx.fill();
+  ctx.beginPath();ctx.moveTo(240,360);ctx.lineTo(360,360);ctx.lineTo(300,300);ctx.closePath();ctx.fillStyle=colors[3];ctx.fill();
+  ctx.beginPath();ctx.moveTo(240,240);ctx.lineTo(240,360);ctx.lineTo(300,300);ctx.closePath();ctx.fillStyle=colors[0];ctx.fill();
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(240,240);ctx.lineTo(360,240);ctx.lineTo(360,360);ctx.lineTo(240,360);ctx.closePath();ctx.stroke();
+  // Google-Maps-inspired location-pin playing pieces
+  clickTargets=[];
+  for(let p=0;p<4;p++)for(let j=0;j<4;j++){
+    const pos=pieces[p][j];let r,c;
+    if(pos<0){[c,r]=homes[p][j];}
+    else if(pos>=52){[r,c]=lanes[p][Math.min(pos-52,4)];}
+    else{const idx=(starts[p]+pos)%52;[r,c]=path[idx];}
+    const px=c*S+S/2,py=r*S+S/2,pinY=py-1;
+    ctx.save();
+    ctx.shadowColor="#00000088";ctx.shadowBlur=7;ctx.shadowOffsetY=4;
+    const grad=ctx.createRadialGradient(px-5,pinY-7,2,px,pinY,17);
+    grad.addColorStop(0,"#ffffff");grad.addColorStop(0.2,colors[p]);grad.addColorStop(1,"#202020");
+    ctx.beginPath();
+    ctx.moveTo(px-7,pinY+3);
+    ctx.bezierCurveTo(px-16,pinY-7,px-10,pinY-16,px,pinY-16);
+    ctx.bezierCurveTo(px+10,pinY-16,px+16,pinY-7,px+7,pinY+3);
+    ctx.lineTo(px,pinY+10);ctx.closePath();
+    ctx.fillStyle=grad;ctx.fill();
+    ctx.shadowColor="transparent";ctx.lineWidth=(p===turn&&rolled)?3.5:2;
+    ctx.strokeStyle="#ffffff";ctx.stroke();
+    ctx.beginPath();ctx.arc(px,pinY-5,4.5,0,Math.PI*2);
+    ctx.fillStyle="#ffffff";ctx.fill();
+    ctx.fillStyle=colors[p];ctx.font="bold 8px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(String(j+1),px,pinY-5);
+    if(capturedEmojis && capturedEmojis[p][j]){ctx.font="17px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("😭",px+12,pinY-13);}
+    ctx.restore();
+    clickTargets.push({p,j,x:px,y:py});
+  }
 }
-function drawPin(cx,cy,color,p,j,emoji){
- ctx.save();ctx.translate(cx,cy);
- ctx.shadowColor="#0008";ctx.shadowBlur=5;ctx.shadowOffsetY=2;
- ctx.fillStyle=color;ctx.strokeStyle="#fff";ctx.lineWidth=2.5;
- ctx.beginPath();ctx.moveTo(0,14);ctx.bezierCurveTo(-3,8,-12,0,-12,-7);ctx.arc(0,-7,12,Math.PI,0);ctx.bezierCurveTo(12,0,3,8,0,14);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.shadowColor="transparent";ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(0,-7,5,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#172238";ctx.font="bold 8px sans-serif";ctx.textAlign="center";ctx.fillText(String(j+1),0,-4);
- if(emoji){ctx.font="18px sans-serif";ctx.fillText(emoji,13,-16);}
- ctx.restore();
+function applyRoll(n){if(finished[turn]===4)return;playDice();rolled=n;document.getElementById("die").textContent=faces[n];let valid=pieces[turn].some(v=>v===-1?n===6:v<56);if(!valid){document.getElementById("message").textContent="চাল নেই। পরের খেলোয়াড়ের পালা।";setTimeout(nextTurn,800);}else{document.getElementById("message").textContent=n===6?"৬ পড়েছে! একটি ঘুঁটি বেছে নাও।":"একটি ঘুঁটি বেছে নাও।";}updateUI();draw();}
+document.getElementById("roll").onclick=()=>{if(rolled)return;let n=Math.floor(Math.random()*6)+1;applyRoll(n);};
+function nextTurn(extra=false){rolled=0;if(!extra)turn=([3,0,1,2][([3,0,1,2].indexOf(turn)+1)%4]);updateUI();draw();}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+cvs.addEventListener("click",async e=>{
+if(!rolled||moving)return;
+let r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*600/r.width,y=(e.clientY-r.top)*600/r.height;
+let hit=clickTargets.find(t=>t.p===turn&&Math.hypot(t.x-x,t.y-y)<25);
+if(!hit)return;
+let old=pieces[turn][hit.j],n=rolled;
+if(old===-1&&n!==6)return;
+if(old>=0&&old+n>56)return;
+moving=true;rolled=0;updateUI();
+if(old===-1){
+  pieces[turn][hit.j]=0;
+  capturedEmojis[turn][hit.j]=false;
+  playMove();draw();
+  await wait(190);
+}else{
+  for(let step=1;step<=n;step++){
+    pieces[turn][hit.j]=old+step;
+    capturedEmojis[turn][hit.j]=false;
+    playMove();
+    draw();
+    document.getElementById("message").textContent="ঘুঁটি এগোচ্ছে: "+step+" / "+n+" ঘর";
+    await wait(190);
+  }
 }
-function updateUI(){
- document.getElementById("die").textContent=dice?["","⚀","⚁","⚂","⚃","⚄","⚅"][dice]:"⚄";
- document.getElementById("status").textContent=animating?"ঘুঁটি চলছে...":rolled?`${emojis[turn]} ${names[turn]} — ঘুঁটি বেছে নিন`:`${emojis[turn]} ${names[turn]}-এর পালা`;
- document.getElementById("roll").disabled=rolled||animating;
- document.getElementById("turns").innerHTML=names.map((n,i)=>`<span class="turn ${turn===i?"active":""}">${emojis[i]} ${n}</span>`).join("");
+if(pieces[turn][hit.j]>=56){
+  finished[turn]++;
+  document.getElementById("message").textContent=names[turn]+" একটি ঘুঁটি ঘরে নিয়েছে!";
+}else if(pieces[turn][hit.j]>=0&&pieces[turn][hit.j]<52){
+  let global=(starts[turn]+pieces[turn][hit.j])%52;
+  if(!safe.includes(global)){
+    for(let p=0;p<4;p++)if(p!==turn)for(let j=0;j<4;j++){
+      let op=pieces[p][j];
+      if(op>=0&&op<52&&(starts[p]+op)%52===global){pieces[p][j]=-1;capturedEmojis[p][j]=true;playCapture();}
+    }
+  }
 }
-function tone(freq=440,duration=.09,type="sine"){if(!music)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
-function posFor(p,piece){if(piece.step<0)return yards[p][0];if(piece.step>=52)return lanes[p][Math.min(5,piece.step-52)];return path[(starts[p]+piece.step)%52]}
-function movable(){return pieces[turn].map((q,i)=>({q,i})).filter(({q})=>q.step<57&&(q.step>=0||dice===6));}
-function roll(value){if(rolled||animating)return;dice=value||Math.floor(Math.random()*6)+1;rolled=true;tone(600,.14,"triangle");updateUI();const opts=movable();if(!opts.length){document.getElementById("status").textContent=`${emojis[turn]} চাল নেই`;setTimeout(()=>{rolled=false;if(dice!==6)nextTurn();else updateUI()},800)}else if(opts.length===1&&opts[0].q.step>=0){setTimeout(()=>movePiece(opts[0].i),350)}else draw();}
-async function movePiece(index){
- if(!rolled||animating)return;const piece=pieces[turn][index];if(piece.step<0&&dice!==6)return;
- animating=true;rolled=false;updateUI();
- if(piece.step<0){piece.step=0;draw();tone(520,.1);await wait(250)}
- else{
-   for(let n=0;n<dice;n++){piece.step++;draw();tone(440+n*35,.07,"triangle");await wait(145)}
- }
- // reached home
- if(piece.step>=57){piece.step=57;piece.emoji="😭";draw();animating=false;document.getElementById("status").textContent=`🎉 ${names[turn]} ঘুঁটি ঘরে পৌঁছেছে!`;if(pieces[turn].every(q=>q.step>=57)){document.getElementById("status").textContent=`🏆 ${names[turn]} জিতেছে!`;updateUI();return}if(dice===6){updateUI();return}nextTurn();return;}
- // capture only on non-safe global squares
- const global=(starts[turn]+piece.step)%52;
- if(!safe.includes(global)){
-   let captured=false;
-   pieces.forEach((arr,p)=>{if(p===turn)return;arr.forEach(q=>{if(q.step>=0&&q.step<52&&(starts[p]+q.step)%52===global){q.step=-1;q.emoji="😭";captured=true}})});
-   if(captured){piece.emoji="😎";tone(190,.2,"sawtooth");document.getElementById("status").textContent="💥 ঘুঁটি কাটা হয়েছে! 😭";draw();await wait(650)}
- }else piece.emoji="";
- animating=false;draw();if(dice===6){rolled=false;updateUI()}else nextTurn();
-}
-function nextTurn(){turn=(turn+1)%4;rolled=false;dice=0;updateUI();draw()}
-function wait(ms){return new Promise(r=>setTimeout(r,ms))}
-canvas.addEventListener("click",e=>{if(!rolled||animating)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*750/r.width,y=(e.clientY-r.top)*750/r.height;let candidates=[];pieces[turn].forEach((q,i)=>{if(q.step<57&&(q.step>=0||dice===6)){let [gx,gy]=posFor(turn,q);let cx=(gx+(q.step<0?.0:.5))*S,cy=(gy+(q.step<0?.0:.5))*S;if(Math.hypot(x-cx,y-cy)<34)candidates.push(i)}});if(candidates.length)movePiece(candidates[0]);else{const opts=movable();if(opts.length===1)movePiece(opts[0].i)}});
-document.getElementById("roll").onclick=()=>roll();
-document.getElementById("music").onclick=()=>{music=!music;document.getElementById("music").textContent=music?"🔊 সাউন্ড চালু আছে":"🔇 সাউন্ড বন্ধ";if(music)tone(660,.15)};
-document.getElementById("reset").onclick=()=>{if(confirm("নতুন খেলা শুরু করবেন?"))fresh()};
-fresh();
-// Firebase remote dice control + authentication
-const adminMsg=document.getElementById("adminMsg"),loginArea=document.getElementById("loginArea"),controlArea=document.getElementById("controlArea");
-document.getElementById("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);adminMsg.textContent="লগইন হচ্ছে..."}catch(e){adminMsg.textContent="লগইন হয়নি: "+e.message}};
-document.getElementById("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,user=>{const ok=!!user&&user.uid===ADMIN_UID;loginArea.classList.toggle("hidden",ok);controlArea.classList.toggle("hidden",!ok);adminMsg.textContent=ok?"Admin লগইন সফল। অন্য ফোন থেকে ডাইস পাঠাতে পারবেন।":user?"এই অ্যাকাউন্ট Admin নয়।":"Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।"});
-document.getElementById("sendDice").onclick=async()=>{try{const value=Number(document.getElementById("remoteDice").value);await set(ref(db,"dice"),{value,at:Date.now()});adminMsg.textContent="ডাইস পাঠানো হয়েছে: "+value}catch(e){adminMsg.textContent="পাঠানো যায়নি: "+e.message}};
-onValue(ref(db,"dice"),snap=>{const v=snap.val();if(!v)return;const value=typeof v==="number"?v:Number(v.value);if(value>=1&&value<=6&&v.at!==lastRemote){lastRemote=v.at??String(v);if(!rolled&&!animating)roll(value);}});
-</script>
-</body>
-</html>
+let won=finished[turn]===4,again=n===6||won;
+moving=false;
+if(won){playWin();document.getElementById("message").textContent="🏆 "+names[turn]+" জিতেছে! নতুন খেলা চাপো.";}
+else if(again){document.getElementById("message").textContent="আবার ডাইস রোল করো!";}
+else{turn=([3,0,1,2][([3,0,1,2].indexOf(turn)+1)%4]);document.getElementById("message").textContent="এবার "+names[turn]+"-এর পালা।";}
+updateUI();draw();
+});
+document.getElementById("newGame").onclick=reset;
+document.getElementById("login").onclick=async()=>{let m=document.getElementById("loginMsg");if(!auth){m.textContent="Firebase সংযোগ পাওয়া যায়নি";return;}try{await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);m.textContent="লগইন সফল";}catch(e){m.textContent="লগইন হয়নি: "+e.message;}};
+document.getElementById("logout").onclick=()=>auth&&auth.signOut();
+if(auth)auth.onAuthStateChanged(u=>{let a=!!u&&u.uid===ADMIN_UID;document.getElementById("admin").style.display=a?"block":"none";document.getElementById("login").style.display=u?"none":"inline-block";document.getElementById("logout").style.display=u?"inline-block":"none";if(u&&!a)document.getElementById("loginMsg").textContent="এই অ্যাকাউন্ট Admin নয়";});
+for(let n=1;n<=6;n++){let b=document.createElement("button");b.textContent=faces[n]+" "+n;b.onclick=()=>{if(!auth||!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return;diceRef.set({value:n,updatedAt:Date.now()}).catch(e=>alert(e.message));applyRoll(n);};document.getElementById("diceBtns").appendChild(b);}
+reset();
+</script></body></html>
